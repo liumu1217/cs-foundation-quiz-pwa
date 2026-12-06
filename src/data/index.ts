@@ -1,5 +1,6 @@
 import type { Question, BankStats } from '../types/quiz';
-import sysBasic from './modules/sys-basic.json';
+import sysBasic1 from './modules/sys-basic-1.json';
+import sysBasic2 from './modules/sys-basic-2.json';
 import windowsData from './modules/windows.json';
 import wordData from './modules/word.json';
 import excelData from './modules/excel.json';
@@ -8,7 +9,8 @@ import networkData from './modules/network.json';
 import statsData from './stats.json';
 
 export const ALL_QUESTIONS: Question[] = [
-  ...(sysBasic as Question[]),
+  ...(sysBasic1 as Question[]),
+  ...(sysBasic2 as Question[]),
   ...(windowsData as Question[]),
   ...(wordData as Question[]),
   ...(excelData as Question[]),
