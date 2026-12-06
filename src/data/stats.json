@@ -1,0 +1,21 @@
+{
+  "totalRaw": 1030,
+  "dedupRemoved": 52,
+  "totalFinal": 978,
+  "correctedCount": 38,
+  "filledAnswerCount": 186,
+  "byCategory": {
+    "计算机系统基础": 388,
+    "Windows 操作系统": 172,
+    "Word 文字处理": 161,
+    "Excel 电子表格": 105,
+    "PowerPoint 演示文稿": 14,
+    "计算机网络与 Internet": 138
+  },
+  "byType": {
+    "single": 751,
+    "boolean": 59,
+    "fill": 165,
+    "essay": 3
+  }
+}

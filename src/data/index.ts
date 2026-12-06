@@ -1,0 +1,28 @@
+import type { Question, BankStats } from '../types/quiz';
+import sysBasic from './modules/sys-basic.json';
+import windowsData from './modules/windows.json';
+import wordData from './modules/word.json';
+import excelData from './modules/excel.json';
+import pptData from './modules/ppt.json';
+import networkData from './modules/network.json';
+import statsData from './stats.json';
+
+export const ALL_QUESTIONS: Question[] = [
+  ...(sysBasic as Question[]),
+  ...(windowsData as Question[]),
+  ...(wordData as Question[]),
+  ...(excelData as Question[]),
+  ...(pptData as Question[]),
+  ...(networkData as Question[]),
+];
+
+export const BANK_STATS: BankStats = statsData as BankStats;
+
+export const CATEGORIES = [
+  '计算机系统基础',
+  'Windows 操作系统',
+  'Word 文字处理',
+  'Excel 电子表格',
+  'PowerPoint 演示文稿',
+  '计算机网络与 Internet',
+] as const;
