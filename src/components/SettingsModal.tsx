@@ -13,6 +13,7 @@ interface SettingsModalProps {
   onExport: () => string;
   onImport: (json: string) => boolean;
   onReset: () => void;
+  onResetExcel?: () => void;
 }
 
 const THEMES: { id: ThemeId; name: string; preview: string }[] = [
@@ -32,6 +33,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onExport,
   onImport,
   onReset,
+  onResetExcel,
 }) => {
   const [importText, setImportText] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
@@ -83,6 +85,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="p-5 overflow-y-auto space-y-6 text-sm">
+          {/* Theme */}
           <div>
             <div className="font-medium text-[var(--text-primary)] mb-2.5">主题皮肤</div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -112,6 +115,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
+          {/* Font Size */}
           <div>
             <div className="font-medium text-[var(--text-primary)] mb-2.5">正文字号</div>
             <div className="grid grid-cols-3 gap-2">
@@ -136,6 +140,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
+          {/* Toggles */}
           <div className="space-y-3">
             <label className="flex items-center justify-between gap-3 cursor-pointer">
               <span className="text-[var(--text-primary)]">答对后自动跳转下一题</span>
@@ -157,6 +162,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </label>
           </div>
 
+          {/* Data Backup */}
           <div className="pt-4 border-t border-[var(--border-color)] space-y-3">
             <div className="font-medium text-[var(--text-primary)]">跨设备进度同步与备份</div>
             <div className="flex flex-wrap gap-2">
@@ -204,23 +210,48 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span>清空全部刷题进度与错题记录</span>
                 </button>
               ) : (
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="text-[var(--danger)]">确定清空？不可恢复：</span>
                   <button
                     type="button"
                     onClick={() => {
                       onReset();
                       setConfirmReset(false);
-                      setMsg('已重置全部进度。');
+                      setMsg('已重置计算机基础进度。');
                     }}
-                    className="px-2.5 py-1 rounded bg-[var(--danger)] text-white"
+                    className="px-2.5 py-1.5 rounded-lg bg-[var(--danger)] text-white font-semibold"
                   >
-                    确认清空
+                    仅重置计算机基础
+                  </button>
+                  {onResetExcel && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onResetExcel();
+                        setConfirmReset(false);
+                        setMsg('已重置 Excel 实操进度。');
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white font-semibold"
+                    >
+                      仅重置 Excel 实操
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onReset();
+                      onResetExcel?.();
+                      setConfirmReset(false);
+                      setMsg('已重置全部两科进度。');
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-red-800 text-white font-semibold"
+                  >
+                    全部重置
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="px-2.5 py-1 rounded border border-[var(--border-color)]"
+                    className="px-2.5 py-1.5 rounded-lg border border-[var(--border-color)]"
                   >
                     取消
                   </button>
@@ -229,6 +260,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
+          {/* Bank Info */}
           <div className="pt-4 border-t border-[var(--border-color)] text-xs text-[var(--text-muted)] space-y-1">
             <div className="flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
               <Info className="w-3.5 h-3.5" />

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Settings, Sun, Moon, GraduationCap } from 'lucide-react';
+import { Settings, Sun, Moon, GraduationCap, FileSpreadsheet } from 'lucide-react';
 import { useQuizStore } from './store/useQuizStore';
+import { useExcelStore } from './store/useExcelStore';
 import { Dashboard, type NavTarget } from './pages/Dashboard';
 import { PracticeView } from './pages/PracticeView';
 import { MockExamView } from './pages/MockExamView';
 import { WrongBookView } from './pages/WrongBookView';
 import { FavoritesView } from './pages/FavoritesView';
 import { SearchView } from './pages/SearchView';
+import { ExcelApp } from './pages/excel/ExcelApp';
 import { SettingsModal } from './components/SettingsModal';
 
 export function App() {
@@ -25,6 +27,10 @@ export function App() {
     resetAll,
   } = useQuizStore();
 
+  const excelStore = useExcelStore();
+
+  const [subject, setSubject] = useState<'cs' | 'excel'>('cs');
+  const [splitScreen, setSplitScreen] = useState(false);
   const [nav, setNav] = useState<NavTarget>({ view: 'dashboard' });
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -37,30 +43,103 @@ export function App() {
 
   const isDark = state.preferences.theme === 'dark' || state.preferences.theme === 'slate';
 
+  const handleCombinedExport = () => {
+    const csObj = JSON.parse(exportData());
+    return JSON.stringify(
+      {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        csQuiz: csObj,
+        excelPractice: excelStore.exportExcelData(),
+      },
+      null,
+      2
+    );
+  };
+
+  const handleCombinedImport = (jsonText: string): boolean => {
+    try {
+      const parsed = JSON.parse(jsonText);
+      if (!parsed || typeof parsed !== 'object') return false;
+      if (parsed.version === 2 && (parsed.csQuiz || parsed.excelPractice)) {
+        let ok = false;
+        if (parsed.csQuiz) {
+          ok = importData(JSON.stringify(parsed.csQuiz)) || ok;
+        }
+        if (parsed.excelPractice) {
+          ok = excelStore.importExcelData(parsed.excelPractice) || ok;
+        }
+        return ok;
+      }
+      // Backward compatible with v1 csQuiz-only backup
+      if (parsed.answers) {
+        return importData(jsonText);
+      }
+      if (parsed.progress) {
+        return excelStore.importExcelData(parsed);
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  };
+
   return (
     <div className={`min-h-screen flex flex-col ${fontScaleClass}`}>
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/90 backdrop-blur-md">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="max-w-3xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => setNav({ view: 'dashboard' })}
-            className="flex items-center gap-2.5 text-left"
+            onClick={() => {
+              if (subject === 'cs') setNav({ view: 'dashboard' });
+            }}
+            className="flex items-center gap-2 text-left min-w-0"
           >
-            <div className="w-8 h-8 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center shadow-xs">
-              <GraduationCap className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center shadow-xs shrink-0">
+              {subject === 'cs' ? (
+                <GraduationCap className="w-5 h-5" />
+              ) : (
+                <FileSpreadsheet className="w-5 h-5" />
+              )}
             </div>
-            <div>
-              <h1 className="font-bold text-sm sm:text-base text-[var(--text-primary)] leading-tight">
-                大学计算机基础
+            <div className="hidden xs:block sm:block truncate">
+              <h1 className="font-bold text-sm text-[var(--text-primary)] leading-tight truncate">
+                期末复习助手
               </h1>
-              <p className="text-[11px] text-[var(--text-muted)] leading-none">
-                智能刷题系统 · 离线可用
+              <p className="text-[11px] text-[var(--text-muted)] leading-none truncate">
+                {subject === 'cs' ? '大学计算机基础' : 'Excel 操作练习'}
               </p>
             </div>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          {/* Subject Switcher */}
+          <div className="flex items-center p-1 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-color)]">
+            <button
+              type="button"
+              onClick={() => setSubject('cs')}
+              className={`min-h-[36px] px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-all ${
+                subject === 'cs'
+                  ? 'bg-[var(--bg-card)] text-[var(--accent-text)] shadow-xs'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              计算机基础
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubject('excel')}
+              className={`min-h-[36px] px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-all ${
+                subject === 'excel'
+                  ? 'bg-[var(--bg-card)] text-[var(--accent-text)] shadow-xs'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              Excel 实操
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setTheme(isDark ? 'ivory' : 'dark')}
@@ -82,64 +161,89 @@ export function App() {
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 pt-5">
-        {nav.view === 'dashboard' && <Dashboard state={state} onNavigate={setNav} />}
+      <main
+        className={`flex-1 w-full mx-auto px-3 sm:px-4 pt-5 transition-all ${
+          subject === 'excel'
+            ? splitScreen
+              ? 'max-w-[460px]'
+              : 'max-w-[720px]'
+            : 'max-w-3xl'
+        }`}
+      >
+        {subject === 'cs' ? (
+          <>
+            {nav.view === 'dashboard' && <Dashboard state={state} onNavigate={setNav} />}
 
-        {nav.view === 'practice' && (
-          <PracticeView
-            state={state}
-            initialCategory={nav.category}
-            random={nav.random}
-            startId={nav.startId}
-            onlyIds={nav.onlyIds}
-            customTitle={nav.title}
-            initialOnlyKeyFocus={nav.onlyKeyFocus}
-            initialSourceTag={nav.sourceTag}
-            onBack={() => setNav({ view: 'dashboard' })}
-            onRecordAnswer={recordAnswer}
-            onToggleFavorite={toggleFavorite}
-            onSaveNote={saveNote}
-          />
-        )}
+            {nav.view === 'practice' && (
+              <PracticeView
+                state={state}
+                initialCategory={nav.category}
+                random={nav.random}
+                startId={nav.startId}
+                onlyIds={nav.onlyIds}
+                customTitle={nav.title}
+                initialOnlyKeyFocus={nav.onlyKeyFocus}
+                initialSourceTag={nav.sourceTag}
+                onBack={() => setNav({ view: 'dashboard' })}
+                onRecordAnswer={recordAnswer}
+                onToggleFavorite={toggleFavorite}
+                onSaveNote={saveNote}
+              />
+            )}
 
-        {nav.view === 'exam' && (
-          <MockExamView
-            state={state}
-            onBack={() => setNav({ view: 'dashboard' })}
-            onSaveExam={saveMockExam}
-            onToggleFavorite={toggleFavorite}
-            onSaveNote={saveNote}
-          />
-        )}
+            {nav.view === 'exam' && (
+              <MockExamView
+                state={state}
+                onBack={() => setNav({ view: 'dashboard' })}
+                onSaveExam={saveMockExam}
+                onToggleFavorite={toggleFavorite}
+                onSaveNote={saveNote}
+              />
+            )}
 
-        {nav.view === 'wrong' && (
-          <WrongBookView
-            state={state}
-            onBack={() => setNav({ view: 'dashboard' })}
-            onStartPractice={(ids, title) =>
-              setNav({ view: 'practice', onlyIds: ids, title })
-            }
-            onRemoveWrong={removeWrong}
-          />
-        )}
+            {nav.view === 'wrong' && (
+              <WrongBookView
+                state={state}
+                onBack={() => setNav({ view: 'dashboard' })}
+                onStartPractice={(ids, title) =>
+                  setNav({ view: 'practice', onlyIds: ids, title })
+                }
+                onRemoveWrong={removeWrong}
+              />
+            )}
 
-        {nav.view === 'favorites' && (
-          <FavoritesView
-            state={state}
-            onBack={() => setNav({ view: 'dashboard' })}
-            onStartPractice={(ids, title) =>
-              setNav({ view: 'practice', onlyIds: ids, title })
-            }
-            onToggleFavorite={toggleFavorite}
-          />
-        )}
+            {nav.view === 'favorites' && (
+              <FavoritesView
+                state={state}
+                onBack={() => setNav({ view: 'dashboard' })}
+                onStartPractice={(ids, title) =>
+                  setNav({ view: 'practice', onlyIds: ids, title })
+                }
+                onToggleFavorite={toggleFavorite}
+              />
+            )}
 
-        {nav.view === 'search' && (
-          <SearchView
-            onBack={() => setNav({ view: 'dashboard' })}
-            onJumpToQuestion={(qid) =>
-              setNav({ view: 'practice', category: '全部', startId: qid })
-            }
+            {nav.view === 'search' && (
+              <SearchView
+                onBack={() => setNav({ view: 'dashboard' })}
+                onJumpToQuestion={(qid) =>
+                  setNav({ view: 'practice', category: '全部', startId: qid })
+                }
+              />
+            )}
+          </>
+        ) : (
+          <ExcelApp
+            state={excelStore.state}
+            storageAvailable={excelStore.storageAvailable}
+            splitScreen={splitScreen}
+            onToggleSplitScreen={() => setSplitScreen((s) => !s)}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onRecordResult={excelStore.recordResult}
+            onTogglePracticed={excelStore.togglePracticed}
+            onRemoveWrong={excelStore.removeWrong}
+            onSaveQuickExam={excelStore.saveQuickExam}
+            onSaveRealExam={excelStore.saveRealExam}
           />
         )}
       </main>
@@ -151,9 +255,10 @@ export function App() {
         onSetTheme={setTheme}
         onSetFontSize={setFontSize}
         onSetPref={setPreference}
-        onExport={exportData}
-        onImport={importData}
+        onExport={handleCombinedExport}
+        onImport={handleCombinedImport}
         onReset={resetAll}
+        onResetExcel={excelStore.resetExcel}
       />
     </div>
   );
