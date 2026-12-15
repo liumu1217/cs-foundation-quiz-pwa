@@ -16,7 +16,7 @@ import type {
   ExperimentId,
 } from '../../types/excel';
 import { getTaskProgress } from '../../store/useExcelStore';
-import excelRefImages from '../../data/excel-ref-images.json';
+import excelRefImages from '../../data/excel-ref-images';
 
 const REF_IMAGES = excelRefImages as Record<string, string>;
 
