@@ -39,6 +39,7 @@ export function App() {
 
   return (
     <div className={`min-h-screen flex flex-col ${fontScaleClass}`}>
+      {/* Header */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/90 backdrop-blur-md">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
           <button
@@ -80,6 +81,7 @@ export function App() {
         </div>
       </header>
 
+      {/* Main Container */}
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 pt-5">
         {nav.view === 'dashboard' && <Dashboard state={state} onNavigate={setNav} />}
 
@@ -91,6 +93,8 @@ export function App() {
             startId={nav.startId}
             onlyIds={nav.onlyIds}
             customTitle={nav.title}
+            initialOnlyKeyFocus={nav.onlyKeyFocus}
+            initialSourceTag={nav.sourceTag}
             onBack={() => setNav({ view: 'dashboard' })}
             onRecordAnswer={recordAnswer}
             onToggleFavorite={toggleFavorite}

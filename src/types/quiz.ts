@@ -20,6 +20,8 @@ export interface Question {
   knowledgePoint: string;
   difficulty: 1 | 2 | 3;
   correctionNote?: string | null;
+  isKeyFocus?: boolean;
+  sourceTag?: string;
 }
 
 export interface BankStats {
@@ -28,6 +30,9 @@ export interface BankStats {
   totalFinal: number;
   correctedCount: number;
   filledAnswerCount: number;
+  keyFocusCount?: number;
+  keyFocusNewCount?: number;
+  keyFocusMergedCount?: number;
   byCategory: Record<Category, number>;
   byType: Record<QuestionType, number>;
 }

@@ -31,7 +31,7 @@ export const AnswerSheetDrawer: React.FC<AnswerSheetDrawerProps> = ({
             <h3 className="font-semibold text-base text-[var(--text-primary)]">
               答题卡 ({questions.length} 题)
             </h3>
-            <div className="flex items-center gap-3 text-xs text-[var(--text-muted)] mt-1">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)] mt-1">
               <span className="inline-flex items-center gap-1">
                 <i className="w-2.5 h-2.5 rounded-xs bg-[var(--success)] inline-block" /> 正确
               </span>
@@ -43,6 +43,9 @@ export const AnswerSheetDrawer: React.FC<AnswerSheetDrawerProps> = ({
               </span>
               <span className="inline-flex items-center gap-1">
                 <i className="w-2.5 h-2.5 rounded-xs border border-[var(--border-color)] inline-block" /> 未做
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <i className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" /> 重点新题
               </span>
             </div>
           </div>
@@ -84,6 +87,12 @@ export const AnswerSheetDrawer: React.FC<AnswerSheetDrawerProps> = ({
                 }`}
               >
                 {idx + 1}
+                {q.isKeyFocus && (
+                  <span
+                    className="absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-amber-500"
+                    title={q.sourceTag || '26级重点新题'}
+                  />
+                )}
                 {isFlagged && (
                   <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--warning)]" />
                 )}
