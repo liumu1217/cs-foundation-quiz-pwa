@@ -89,7 +89,12 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   };
 
   return (
-    <div className="card-surface rounded-2xl p-4 sm:p-6 transition-all">
+    <div
+      className={`card-surface rounded-2xl p-4 sm:p-6 transition-all ${
+        question.isKeyFocus ? 'border-amber-500/50 ring-1 ring-amber-500/15' : ''
+      }`}
+    >
+      {/* Meta Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]">
@@ -98,6 +103,11 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           <span className="text-xs px-2.5 py-1 rounded-full bg-[var(--bg-muted)] text-[var(--text-secondary)]">
             {question.category}
           </span>
+          {question.isKeyFocus && (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
+              ⭐ 重点 · {question.sourceTag || '26级新题'}
+            </span>
+          )}
           <span className="text-xs text-[var(--text-muted)] font-mono">
             {index + 1} / {total}
           </span>
@@ -147,6 +157,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         </div>
       </div>
 
+      {/* Correction Notice if any */}
       {!examMode && question.correctionNote && (
         <div className="mb-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--warning)]/25">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -154,10 +165,12 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         </div>
       )}
 
+      {/* Question Stem */}
       <div className="text-[1.05em] leading-relaxed font-medium text-[var(--text-primary)] mb-5">
         <RichQuestionText text={question.question} />
       </div>
 
+      {/* Single Choice Options */}
       {question.type === 'single' && question.options && (
         <div className="space-y-2.5">
           {question.options.map((opt, idx) => {
@@ -213,6 +226,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         </div>
       )}
 
+      {/* Boolean Options */}
       {question.type === 'boolean' && (
         <div className="grid grid-cols-2 gap-3">
           {[
@@ -254,6 +268,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         </div>
       )}
 
+      {/* Fill-in-the-blank */}
       {question.type === 'fill' && (
         <div className="space-y-3">
           <form onSubmit={handleFillSubmit} className="flex flex-col sm:flex-row gap-2.5">
@@ -312,6 +327,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         </div>
       )}
 
+      {/* Essay */}
       {question.type === 'essay' && (
         <div className="space-y-3">
           <textarea
@@ -355,6 +371,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         </div>
       )}
 
+      {/* Personal Note Editor */}
       {!examMode && showNoteEditor && (
         <div className="mt-4 p-3.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-color)] space-y-2">
           <div className="text-xs font-medium text-[var(--text-secondary)]">个人助记笔记</div>
@@ -387,6 +404,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         </div>
       )}
 
+      {/* Solution & Explanation */}
       {showSolution && (
         <div className="mt-5 pt-4 border-t border-[var(--border-color)] space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">

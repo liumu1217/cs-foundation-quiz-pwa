@@ -7,7 +7,7 @@ import {
   Star,
   BookOpenCheck,
 } from 'lucide-react';
-import { ALL_QUESTIONS, CATEGORIES } from '../data';
+import { ALL_QUESTIONS, CATEGORIES, KEY_FOCUS_GROUPS } from '../data';
 import type { Category, Question, QuestionType } from '../types/quiz';
 import type { QuizState } from '../store/useQuizStore';
 import { QuestionCard } from '../components/QuestionCard';
@@ -20,6 +20,8 @@ interface PracticeViewProps {
   startId?: string;
   onlyIds?: string[];
   customTitle?: string;
+  initialOnlyKeyFocus?: boolean;
+  initialSourceTag?: string;
   onBack: () => void;
   onRecordAnswer: (q: Question, userAns: string | boolean, isCorrect: boolean, cat: string) => void;
   onToggleFavorite: (qid: string) => void;
@@ -33,6 +35,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   startId,
   onlyIds,
   customTitle,
+  initialOnlyKeyFocus = false,
+  initialSourceTag = 'all',
   onBack,
   onRecordAnswer,
   onToggleFavorite,
@@ -41,9 +45,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [category, setCategory] = useState<Category | '全部'>(initialCategory);
   const [qType, setQType] = useState<QuestionType | 'all'>('all');
   const [onlyUnanswered, setOnlyUnanswered] = useState(false);
+  const [onlyKeyFocus, setOnlyKeyFocus] = useState(initialOnlyKeyFocus);
+  const [sourceTag, setSourceTag] = useState(initialSourceTag);
   const [reciteMode, setReciteMode] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
+  // Session answers allow re-answering in current session cleanly
   const [sessionAnswers, setSessionAnswers] = useState<
     Record<string, { val: string | boolean; ok: boolean }>
   >({});
@@ -62,6 +69,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     if (onlyUnanswered) {
       list = list.filter((q) => !state.answers[q.id]);
     }
+    if (onlyKeyFocus) {
+      list = list.filter((q) => q.isKeyFocus);
+    }
+    if (sourceTag !== 'all') {
+      list = list.filter((q) => q.sourceTag === sourceTag);
+    }
     if (random) {
       const copy = [...list];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -71,7 +84,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       return copy;
     }
     return list;
-  }, [category, qType, onlyUnanswered, random, onlyIds]);
+  }, [category, qType, onlyUnanswered, onlyKeyFocus, sourceTag, random, onlyIds]);
 
   const [currentIdx, setCurrentIdx] = useState(() => {
     if (startId) {
@@ -100,6 +113,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     }
   };
 
+  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
@@ -127,6 +141,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [currentQ, filteredList.length, sessionAnswers, reciteMode]);
 
+  // Touch swipe left/right
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
     touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -147,6 +162,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
   return (
     <div className="pb-24" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2">
           <button
@@ -164,6 +180,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           </div>
         </div>
 
+        {/* Practice vs Recite Toggle */}
         <div className="flex items-center rounded-xl p-1 bg-[var(--bg-muted)] border border-[var(--border-color)]">
           <button
             type="button"
@@ -191,6 +208,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         </div>
       </div>
 
+      {/* Filters */}
       {!onlyIds && (
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <select
@@ -236,9 +254,43 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             />
             <span>仅看未做</span>
           </label>
+
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs font-medium text-amber-500 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyKeyFocus}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setOnlyKeyFocus(checked);
+                if (!checked) setSourceTag('all');
+                setCurrentIdx(0);
+              }}
+              className="accent-amber-500"
+            />
+            <span>⭐ 仅看重点题</span>
+          </label>
+
+          {onlyKeyFocus && (
+            <select
+              value={sourceTag}
+              onChange={(e) => {
+                setSourceTag(e.target.value);
+                setCurrentIdx(0);
+              }}
+              className="px-3 py-1.5 rounded-xl border border-amber-500/40 bg-[var(--bg-card)] text-xs text-[var(--text-primary)]"
+            >
+              <option value="all">全部 4 组重点</option>
+              {KEY_FOCUS_GROUPS.map((tag) => (
+                <option key={tag} value={tag}>
+                  {tag}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       )}
 
+      {/* Question Area */}
       {currentQ ? (
         <QuestionCard
           question={currentQ}
@@ -258,6 +310,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         </div>
       )}
 
+      {/* Fixed Bottom Action Bar */}
       {filteredList.length > 0 && currentQ && (
         <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-color)] bg-[var(--bg-card)]/95 backdrop-blur-md safe-bottom">
           <div className="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
