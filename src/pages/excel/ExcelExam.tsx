@@ -28,8 +28,8 @@ import {
   evaluateWorkbookForTasks,
   type AutoCheckResult,
 } from '../../utils/xlsxChecker';
-import excelRefImages from '../../data/excel-ref-images.json';
-import excelTemplatesB64 from '../../data/excel-templates-b64.json';
+import excelRefImages from '../../data/excel-ref-images';
+import excelTemplatesB64 from '../../data/excel-templates-b64';
 
 const REF_IMAGES = excelRefImages as Record<string, string>;
 const TEMPLATES_B64 = excelTemplatesB64 as Record<string, string>;
