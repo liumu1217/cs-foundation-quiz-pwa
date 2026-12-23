@@ -27,29 +27,37 @@ def write_png(path: str, width: int, height: int, rgba_func):
 
 
 def icon_pixel(x: int, y: int, w: int, h: int):
+    # Normalized coordinates [0, 1]
     nx = x / w
     ny = y / h
+    # Rounded square mask (radius ~ 0.22)
     rx = max(0.0, abs(nx - 0.5) - 0.28)
     ry = max(0.0, abs(ny - 0.5) - 0.28)
     dist = (rx * rx + ry * ry) ** 0.5
     if dist > 0.22:
         return (0, 0, 0, 0)
 
+    # Academic slate-indigo gradient background
     r = int(30 + nx * 18 + ny * 10)
     g = int(41 + nx * 24 + ny * 18)
     b = int(78 + nx * 42 + ny * 38)
 
+    # Minimalist geometric terminal/book emblem in center
+    # Outer card frame
     in_card = (0.24 <= nx <= 0.76) and (0.26 <= ny <= 0.74)
     in_border = in_card and (nx < 0.285 or nx > 0.715 or ny < 0.305 or ny > 0.695)
     if in_border:
         return (248, 250, 252, 255)
 
+    # Top bar inside card (accent cyan-blue)
     if (0.33 <= nx <= 0.67) and (0.37 <= ny <= 0.43):
         return (96, 165, 250, 255)
 
+    # Middle checkmark / code line
     if (0.33 <= nx <= 0.58) and (0.50 <= ny <= 0.55):
         return (241, 245, 249, 255)
 
+    # Bottom line
     if (0.33 <= nx <= 0.67) and (0.61 <= ny <= 0.655):
         return (148, 163, 184, 255)
 

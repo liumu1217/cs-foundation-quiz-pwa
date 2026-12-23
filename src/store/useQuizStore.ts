@@ -60,6 +60,7 @@ export function calcStreak(dates: string[]): number {
   const set = new Set(dates);
   let streak = 0;
   const cursor = new Date();
+  // If today not studied yet, check starting from yesterday
   const todayStr = getTodayStr();
   if (!set.has(todayStr)) {
     cursor.setDate(cursor.getDate() - 1);

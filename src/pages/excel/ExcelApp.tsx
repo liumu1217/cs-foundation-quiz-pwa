@@ -1,169 +1,135 @@
 import React, { useState } from 'react';
-import {
-  Home,
-  BookOpen,
-  Zap,
-  AlertCircle,
-  Award,
-  BookMarked,
-  AlertTriangle,
-} from 'lucide-react';
-import excelTasksJson from '../../data/excel-tasks.json';
-import type {
-  ExcelPracticeState,
-  ExcelTask,
-  QuickExamRecord,
-  RealExamRecord,
-} from '../../types/excel';
-import { ExcelHome, type ExcelTab } from './ExcelHome';
-import { ExcelLearn } from './ExcelLearn';
-import { ExcelPractice } from './ExcelPractice';
-import { ExcelWrongBook } from './ExcelWrongBook';
-import { ExcelExam } from './ExcelExam';
-import { ExcelCheatsheetModal } from './ExcelCheatsheetModal';
-
-const EXCEL_TASKS = excelTasksJson as ExcelTask[];
+import { Home, SlidersHorizontal, BookOpen, History, Sparkles, Play, Trash2 } from 'lucide-react';
+import type { AiTeacherConfig, ExcelStoreState, GeneratedExamPaper, GradingReport } from '../../types/excel';
+import { composeExamPaper, type ComposeExamOptions } from '../../utils/excel/examComposer';
+import { ExcelHome } from './ExcelHome';
+import { ExamComposer } from './ExamComposer';
+import { ExamRunner } from './ExamRunner';
+import { GradingReportView } from './GradingReportView';
+import { KnowledgeHub } from './KnowledgeHub';
+import { ReferenceDrawer } from './ReferenceDrawer';
+import { AiConfigModal } from './AiConfigModal';
 
 interface ExcelAppProps {
-  state: ExcelPracticeState;
+  state: ExcelStoreState;
   storageAvailable: boolean;
-  splitScreen: boolean;
-  onToggleSplitScreen: () => void;
-  onOpenSettings: () => void;
-  onRecordResult: (taskId: string, isCorrect: boolean) => void;
-  onTogglePracticed: (taskId: string) => void;
-  onRemoveWrong: (taskId: string) => void;
-  onSaveQuickExam: (record: QuickExamRecord, wrongTaskIds: string[]) => void;
-  onSaveRealExam: (record: RealExamRecord) => void;
+  onRecordReport: (report: GradingReport) => void;
+  onUpdateReportAiFeedback: (reportId: string, feedback: string) => void;
+  onUpdateAiConfig: (cfg: AiTeacherConfig) => void;
+  onClearHistory: () => void;
 }
+
+type ExcelTab = 'home' | 'composer' | 'knowledge' | 'history';
 
 export const ExcelApp: React.FC<ExcelAppProps> = ({
   state,
   storageAvailable,
-  splitScreen,
-  onToggleSplitScreen,
-  onOpenSettings,
-  onRecordResult,
-  onTogglePracticed,
-  onRemoveWrong,
-  onSaveQuickExam,
-  onSaveRealExam,
+  onRecordReport,
+  onUpdateReportAiFeedback,
+  onUpdateAiConfig,
+  onClearHistory,
 }) => {
   const [tab, setTab] = useState<ExcelTab>('home');
-  const [examSubTab, setExamSubTab] = useState<'quick' | 'real'>('real');
-  const [cheatsheetOpen, setCheatsheetOpen] = useState(false);
+  const [activePaper, setActivePaper] = useState<GeneratedExamPaper | null>(null);
+  const [activeReport, setActiveReport] = useState<GradingReport | null>(null);
+  const [phase, setPhase] = useState<'browse' | 'exam' | 'report'>('browse');
 
-  const wrongCount = Object.values(state.progress).filter(
-    (p) => p.inWrongBook
-  ).length;
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerGuides, setDrawerGuides] = useState<string[]>([]);
+  const [drawerFormulas, setDrawerFormulas] = useState<string[]>([]);
+  const [drawerTitle, setDrawerTitle] = useState('');
 
-  const handleNavigate = (nextTab: ExcelTab, sub?: 'quick' | 'real') => {
-    setTab(nextTab);
-    if (sub) setExamSubTab(sub);
+  const [aiModalOpen, setAiModalOpen] = useState(false);
+
+  const handleStartExam = (opts: ComposeExamOptions) => {
+    const paper = composeExamPaper(opts);
+    setActivePaper(paper);
+    setActiveReport(null);
+    setPhase('exam');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  return (
-    <div className="pb-24">
-      {/* Storage Warning */}
-      {!storageAvailable && (
-        <div className="mb-4 rounded-2xl border border-[var(--danger)] bg-[var(--danger-soft)] p-3.5 text-xs text-[var(--danger)] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>
-              当前浏览器禁用了 localStorage，刷新后进度可能丢失，请及时点击右上角设置导出备份。
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="min-h-[36px] px-3 rounded-lg bg-[var(--danger)] text-white font-semibold"
-          >
-            去导出
-          </button>
-        </div>
-      )}
+  const handleGraded = (report: GradingReport) => {
+    onRecordReport(report);
+    setActiveReport(report);
+    setPhase('report');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-      {/* Sub-header */}
-      <div className="flex items-center justify-between gap-2 mb-4">
-        <div>
-          <h2 className="font-extrabold text-lg text-[var(--text-primary)]">
-            Excel 操作练习
-          </h2>
-          <p className="text-xs text-[var(--text-muted)]">
-            共 {EXCEL_TASKS.length} 项实操考题 · 间隔记忆 + 真机模考
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setCheatsheetOpen(true)}
-          className="min-h-[44px] px-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center gap-1.5"
-        >
-          <BookMarked className="w-4 h-4" />
-          <span>考前速查表</span>
-        </button>
+  const handleOpenReference = (guideIds: string[], formulaIds: string[], title: string) => {
+    setDrawerGuides(guideIds);
+    setDrawerFormulas(formulaIds);
+    setDrawerTitle(title);
+    setDrawerOpen(true);
+  };
+
+  if (phase === 'exam' && activePaper) {
+    return (
+      <div className="pb-12">
+        <ExamRunner
+          paper={activePaper}
+          onExit={() => setPhase('browse')}
+          onGraded={handleGraded}
+        />
       </div>
+    );
+  }
 
-      {/* Views */}
-      {tab === 'home' && (
-        <ExcelHome
-          tasks={EXCEL_TASKS}
-          state={state}
-          onNavigate={handleNavigate}
-          onOpenCheatsheet={() => setCheatsheetOpen(true)}
+  if (phase === 'report' && activeReport) {
+    return (
+      <div className="pb-12">
+        <GradingReportView
+          report={activeReport}
+          paper={activePaper}
+          aiConfig={state.aiConfig}
+          onOpenAiConfig={() => setAiModalOpen(true)}
+          onUpdateAiFeedback={onUpdateReportAiFeedback}
+          onOpenReference={handleOpenReference}
+          onRetakeWrong={(wrongIds) =>
+            handleStartExam({
+              mode: 'weakness',
+              questionIds: wrongIds,
+              title: '错题专项复测卷',
+            })
+          }
+          onBackHome={() => {
+            setPhase('browse');
+            setTab('home');
+          }}
         />
+        <ReferenceDrawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          guideIds={drawerGuides}
+          formulaIds={drawerFormulas}
+          title={drawerTitle}
+        />
+        <AiConfigModal
+          open={aiModalOpen}
+          onClose={() => setAiModalOpen(false)}
+          config={state.aiConfig}
+          onSave={onUpdateAiConfig}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 pb-12">
+      {!storageAvailable && (
+        <div className="p-3 rounded-xl bg-[var(--warning-soft)] text-[var(--warning)] text-xs">
+          当前浏览器禁用了本地存储，考试记录仅在本次页面有效。
+        </div>
       )}
 
-      {tab === 'learn' && (
-        <ExcelLearn
-          tasks={EXCEL_TASKS}
-          state={state}
-          onTogglePracticed={onTogglePracticed}
-        />
-      )}
-
-      {tab === 'practice' && (
-        <ExcelPractice
-          tasks={EXCEL_TASKS}
-          state={state}
-          onRecordResult={onRecordResult}
-        />
-      )}
-
-      {tab === 'wrong' && (
-        <ExcelWrongBook
-          tasks={EXCEL_TASKS}
-          state={state}
-          onRecordResult={onRecordResult}
-          onRemoveWrong={onRemoveWrong}
-        />
-      )}
-
-      {tab === 'exam' && (
-        <ExcelExam
-          tasks={EXCEL_TASKS}
-          state={state}
-          initialSubTab={examSubTab}
-          splitScreen={splitScreen}
-          onToggleSplitScreen={onToggleSplitScreen}
-          onSaveQuickExam={onSaveQuickExam}
-          onSaveRealExam={onSaveRealExam}
-        />
-      )}
-
-      {/* Fixed Bottom Nav */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-color)] bg-[var(--bg-card)]/95 backdrop-blur-md safe-bottom">
-        <div className="max-w-[720px] mx-auto grid grid-cols-5 px-1 py-1">
+      {/* 顶部二级导航栏 */}
+      <div className="flex flex-wrap items-center justify-between gap-2 card-surface rounded-2xl p-2">
+        <div className="flex flex-wrap items-center gap-1">
           {[
-            { id: 'home' as const, label: '首页', icon: Home },
-            { id: 'learn' as const, label: '学习', icon: BookOpen },
-            { id: 'practice' as const, label: '练习', icon: Zap },
-            {
-              id: 'wrong' as const,
-              label: wrongCount > 0 ? `错题(${wrongCount})` : '错题',
-              icon: AlertCircle,
-            },
-            { id: 'exam' as const, label: '模考', icon: Award },
+            { id: 'home' as const, label: '实操考场', icon: Home },
+            { id: 'composer' as const, label: '自由组卷', icon: SlidersHorizontal },
+            { id: 'knowledge' as const, label: '操作与公式手册', icon: BookOpen },
+            { id: 'history' as const, label: `历次成绩 (${state.examHistory.length})`, icon: History },
           ].map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -171,25 +137,129 @@ export const ExcelApp: React.FC<ExcelAppProps> = ({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNavigate(item.id)}
-                className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors ${
+                onClick={() => setTab(item.id)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   active
-                    ? 'text-[var(--accent-text)] bg-[var(--accent-soft)]'
-                    : 'text-[var(--text-muted)]'
+                    ? 'bg-[var(--accent)] text-white shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-3.5 h-3.5" />
                 <span>{item.label}</span>
               </button>
             );
           })}
         </div>
-      </nav>
 
-      <ExcelCheatsheetModal
-        open={cheatsheetOpen}
-        onClose={() => setCheatsheetOpen(false)}
-        tasks={EXCEL_TASKS}
+        <button
+          type="button"
+          onClick={() => setAiModalOpen(true)}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-color)] text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] cursor-pointer"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
+          <span>{state.aiConfig.apiKey ? `AI 老师 (${state.aiConfig.provider})` : '配置 AI 老师'}</span>
+        </button>
+      </div>
+
+      {tab === 'home' && (
+        <ExcelHome
+          state={state}
+          onStartExam={handleStartExam}
+          onOpenComposer={() => setTab('composer')}
+          onOpenKnowledge={() => setTab('knowledge')}
+        />
+      )}
+
+      {tab === 'composer' && <ExamComposer onStartExam={handleStartExam} />}
+
+      {tab === 'knowledge' && <KnowledgeHub />}
+
+      {tab === 'history' && (
+        <div className="space-y-3">
+          <div className="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-bold text-sm text-[var(--text-primary)]">历次仿真模考记录</h3>
+              <p className="text-xs text-[var(--text-muted)]">
+                系统自动记录扣分考点，随时可点击下方按钮针对薄弱项一键重考
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {state.weakQuestionIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleStartExam({
+                      mode: 'weakness',
+                      weakQuestionIds: state.weakQuestionIds,
+                      title: '薄弱考点专项复测卷',
+                    })
+                  }
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent)] text-white text-xs font-bold cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>一键进入薄弱项重考</span>
+                </button>
+              )}
+              {state.examHistory.length > 0 && (
+                <button
+                  type="button"
+                  onClick={onClearHistory}
+                  className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[var(--border-color)] text-xs text-[var(--danger)] hover:bg-[var(--danger-soft)]"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>清空记录</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {state.examHistory.length === 0 ? (
+            <div className="card-surface rounded-2xl p-8 text-center space-y-3">
+              <div className="text-sm text-[var(--text-muted)]">还没有参加过 Excel 实操模考</div>
+              <button
+                type="button"
+                onClick={() => handleStartExam({ mode: 'random', title: '随机仿真全真模考卷' })}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-bold cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>一键进入考试</span>
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {state.examHistory.map((h) => (
+                <div key={h.id} className="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="font-bold text-sm text-[var(--text-primary)]">{h.paperTitle}</div>
+                    <div className="text-xs text-[var(--text-muted)]">
+                      {new Date(h.submittedAt).toLocaleString('zh-CN')} · 失分题数 {h.weakQuestionIds.length}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`px-3 py-1 rounded-xl text-xs font-bold ${
+                        h.percentage >= 85
+                          ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                          : h.percentage >= 60
+                            ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                            : 'bg-[var(--danger-soft)] text-[var(--danger)]'
+                      }`}
+                    >
+                      {h.earnedPoints} / {h.totalPoints} 分（{h.percentage}%）
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <AiConfigModal
+        open={aiModalOpen}
+        onClose={() => setAiModalOpen(false)}
+        config={state.aiConfig}
+        onSave={onUpdateAiConfig}
       />
     </div>
   );

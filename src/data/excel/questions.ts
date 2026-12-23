@@ -1,0 +1,1225 @@
+import type { ExcelQuestionSpec } from '../../types/excel';
+
+export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
+  // ==================== 经典实验一（classic-exp1）====================
+  {
+    id: 'q-e1-validation',
+    datasetId: 'classic-exp1',
+    sheetName: '学生基本情况表',
+    title: '下拉列表数据验证',
+    category: 'format',
+    source: 'classic',
+    difficulty: '基础',
+    points: 6,
+    prompt:
+      '在工作表“学生基本情况表”中，为 C2:C9 区域（性别列）设置数据验证下拉列表，选项为“男,女”；为 E2:E9 区域（是否党员列）设置数据验证下拉列表，选项为“True,False”。',
+    rules: [
+      {
+        type: 'data_validation',
+        sheet: '学生基本情况表',
+        range: 'C2:C9',
+        expectedKeywords: ['男', '女'],
+        desc: 'C2:C9 性别列设置下拉列表（男,女）',
+      },
+      {
+        type: 'data_validation',
+        sheet: '学生基本情况表',
+        range: 'E2:E9',
+        expectedKeywords: ['True', 'False'],
+        desc: 'E2:E9 是否党员列设置下拉列表（True,False）',
+      },
+    ],
+    solutionOps: [
+      { op: 'add_validation_list', sheet: '学生基本情况表', range: 'C2:C9', formulae: ['"男,女"'] },
+      { op: 'add_validation_list', sheet: '学生基本情况表', range: 'E2:E9', formulae: ['"True,False"'] },
+    ],
+    solutionSummary: '选中 C2:C9 → 数据 → 数据验证 → 允许“序列” → 来源输入 `男,女`（英文逗号）；E2:E9 同理输入 `True,False`。',
+    relatedGuideIds: ['guide-data-validation'],
+    relatedFormulaIds: [],
+  },
+  {
+    id: 'q-e1-comment',
+    datasetId: 'classic-exp1',
+    sheetName: '学生基本情况表',
+    title: '插入单元格批注与页眉页脚',
+    category: 'format',
+    source: 'classic',
+    difficulty: '基础',
+    points: 6,
+    prompt:
+      '在工作表“学生基本情况表”中，为姓名为“赵伟”的单元格（B4）插入批注，内容为“双专业”；并为该工作表设置自定义页眉（居中显示“学生信息表”）。',
+    rules: [
+      {
+        type: 'comment',
+        sheet: '学生基本情况表',
+        cell: 'B4',
+        expectedText: '双专业',
+        desc: 'B4（赵伟）插入批注“双专业”',
+      },
+      {
+        type: 'header_footer',
+        sheet: '学生基本情况表',
+        checkHeader: true,
+        desc: '设置工作表自定义页眉',
+      },
+    ],
+    solutionOps: [
+      { op: 'add_comment', sheet: '学生基本情况表', cell: 'B4', text: '双专业' },
+      { op: 'add_header_footer', sheet: '学生基本情况表', oddHeader: '&C学生信息表' },
+    ],
+    solutionSummary: '右键 B4 插入批注“双专业”；插入 → 页眉和页脚 → 在中间框输入“学生信息表”。',
+    relatedGuideIds: ['guide-comment-hf'],
+    relatedFormulaIds: [],
+  },
+  {
+    id: 'q-e1-style',
+    datasetId: 'classic-exp1',
+    sheetName: '员工工资表',
+    title: '表格边框、对齐与标题样式',
+    category: 'format',
+    source: 'classic',
+    difficulty: '基础',
+    points: 6,
+    prompt:
+      '在工作表“员工工资表”中，确保 A1:F1 合并后居中且标题加粗；为 A2:F9 区域添加所有框线，并设置水平和垂直居中对齐，表头 A2:F2 填充浅色底纹。',
+    rules: [
+      { type: 'merge_cells', sheet: '员工工资表', range: 'A1:F1', desc: 'A1:F1 合并居中' },
+      {
+        type: 'style_check',
+        sheet: '员工工资表',
+        range: 'A1:F1',
+        checkBold: true,
+        checkAlignCenter: true,
+        desc: '标题行加粗并居中',
+      },
+      {
+        type: 'style_check',
+        sheet: '员工工资表',
+        range: 'A2:F9',
+        checkBorder: true,
+        checkAlignCenter: true,
+        desc: 'A2:F9 设置边框与居中对齐',
+      },
+    ],
+    solutionOps: [
+      { op: 'merge_and_title', sheet: '员工工资表', range: 'A1:F1', bold: true, fontSize: 14 },
+      { op: 'style_range', sheet: '员工工资表', range: 'A2:F2', bold: true, alignCenter: true, border: true, fillHex: 'FFE8F0FE' },
+      { op: 'style_range', sheet: '员工工资表', range: 'A3:F9', alignCenter: true, border: true },
+    ],
+    solutionSummary: '选中 A1:F1 合并后居中并加粗；选中 A2:F9 加所有框线和水平垂直居中，A2:F2 添加浅色底纹。',
+    relatedGuideIds: ['guide-merge-align', 'guide-border-fill'],
+    relatedFormulaIds: [],
+  },
+  {
+    id: 'q-e1-salary-formula',
+    datasetId: 'classic-exp1',
+    sheetName: '员工工资表',
+    title: '总工资、占比（绝对引用）与平均工资',
+    category: 'formula',
+    source: 'classic',
+    difficulty: '基础',
+    points: 10,
+    prompt:
+      '在工作表“员工工资表”中：1）使用公式计算每位员工的“总工资”（E3:E8，等于基本工资+绩效工资+奖金）；2）使用公式计算“基本工资百分比”（F3:F8，等于基本工资/总工资）；3）在 B9:E9 区域使用 AVERAGE 函数计算各项的平均工资。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '员工工资表',
+        range: 'E3:E8',
+        acceptedFunctions: ['SUM', '+'],
+        expectedValues: [11911, 3028, 2628, 11024, 8200, 3650],
+        desc: 'E3:E8 使用公式计算总工资',
+      },
+      {
+        type: 'formula_range',
+        sheet: '员工工资表',
+        range: 'F3:F8',
+        acceptedFunctions: ['/'],
+        expectedValues: [2400 / 11911, 2200 / 3028, 2000 / 2628, 2500 / 11024, 2800 / 8200, 2300 / 3650],
+        desc: 'F3:F8 使用公式计算基本工资百分比',
+      },
+      {
+        type: 'formula_range',
+        sheet: '员工工资表',
+        range: 'B9:E9',
+        acceptedFunctions: ['AVERAGE'],
+        expectedValues: [2366.67, 3823.5, 550, 6740.17],
+        desc: 'B9:E9 使用 AVERAGE 函数计算平均工资',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '员工工资表',
+        col: 5,
+        startRow: 3,
+        endRow: 8,
+        formulaFn: (r) => {
+          const basics = [2400, 2200, 2000, 2500, 2800, 2300];
+          const perfs = [8911, 328, 328, 7824, 4600, 950];
+          const bonus = [600, 500, 300, 700, 800, 400];
+          const idx = r - 3;
+          return { formula: `SUM(B${r}:D${r})`, result: basics[idx] + perfs[idx] + bonus[idx] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '员工工资表',
+        col: 6,
+        startRow: 3,
+        endRow: 8,
+        formulaFn: (r) => {
+          const basics = [2400, 2200, 2000, 2500, 2800, 2300];
+          const totals = [11911, 3028, 2628, 11024, 8200, 3650];
+          const idx = r - 3;
+          return { formula: `B${r}/E${r}`, result: Number((basics[idx] / totals[idx]).toFixed(6)) };
+        },
+      },
+      { op: 'set_cell', sheet: '员工工资表', cell: 'B9', formula: 'AVERAGE(B3:B8)', result: 2366.67 },
+      { op: 'set_cell', sheet: '员工工资表', cell: 'C9', formula: 'AVERAGE(C3:C8)', result: 3823.5 },
+      { op: 'set_cell', sheet: '员工工资表', cell: 'D9', formula: 'AVERAGE(D3:D8)', result: 550 },
+      { op: 'set_cell', sheet: '员工工资表', cell: 'E9', formula: 'AVERAGE(E3:E8)', result: 6740.17 },
+    ],
+    solutionSummary: 'E3 输入 `=SUM(B3:D3)`，F3 输入 `=B3/E3`，B9 输入 `=AVERAGE(B3:B8)` 后向右填充至 E9。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-sum', 'fn-average'],
+  },
+  {
+    id: 'q-e1-numfmt-cond',
+    datasetId: 'classic-exp1',
+    sheetName: '员工工资表',
+    title: '货币千分符、百分比格式与条件格式',
+    category: 'format',
+    source: 'classic',
+    difficulty: '进阶',
+    points: 8,
+    prompt:
+      '在工作表“员工工资表”中：1）将 B3:E9 区域的数值设置为货币格式（带 ¥ 符号、千分符，保留 1 位小数）；2）将 F3:F8 区域设置为百分比格式；3）为“绩效工资”列（C3:C8）设置条件格式：低于 1000 的突出显示底纹，高于 5000 的加粗斜体显示。',
+    rules: [
+      { type: 'num_fmt', sheet: '员工工资表', range: 'B3:E9', fmtKind: 'currency', desc: 'B3:E9 设置货币与千分符格式' },
+      { type: 'num_fmt', sheet: '员工工资表', range: 'F3:F8', fmtKind: 'percent', desc: 'F3:F8 设置百分比格式' },
+      { type: 'conditional_format', sheet: '员工工资表', range: 'C3:C8', desc: 'C3:C8 设置条件格式' },
+    ],
+    solutionOps: [
+      { op: 'style_range', sheet: '员工工资表', range: 'B3:E9', numFmt: '¥#,##0.0' },
+      { op: 'style_range', sheet: '员工工资表', range: 'F3:F8', numFmt: '0.00%' },
+      { op: 'add_cond_format', sheet: '员工工资表', ref: 'C3:C8', ruleDesc: '<1000 浅红填充；>5000 加粗斜体' },
+    ],
+    solutionSummary: '选中 B3:E9 按 Ctrl+1 设为货币（1位小数、¥）；F3:F8 设为百分比；C3:C8 设置两条条件格式规则。',
+    relatedGuideIds: ['guide-num-fmt', 'guide-cond-format'],
+    relatedFormulaIds: [],
+  },
+
+  // ==================== 经典实验二（classic-exp2）====================
+  {
+    id: 'q-e2-idcard',
+    datasetId: 'classic-exp2',
+    sheetName: '公式和函数',
+    title: '身份证号提取性别与出生日期',
+    category: 'formula',
+    source: 'classic',
+    difficulty: '进阶',
+    points: 10,
+    prompt:
+      '在工作表“公式和函数”中：1）利用公式从 B 列身份证号（第17位奇男偶女）提取每人的性别填入 D2:D7；2）利用公式从 B 列身份证号提取出生日期（格式如 1981-09-10）填入 E2:E7。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '公式和函数',
+        range: 'D2:D7',
+        acceptedFunctions: ['IF', 'MID', 'MOD'],
+        expectedValues: ['女', '男', '男', '男', '女', '男'],
+        desc: 'D2:D7 使用公式提取性别（男/女）',
+      },
+      {
+        type: 'formula_range',
+        sheet: '公式和函数',
+        range: 'E2:E7',
+        acceptedFunctions: ['MID', 'DATE', 'TEXT'],
+        expectedValues: ['1981-09-10', '1988-09-12', '1979-03-11', '1974-08-19', '1992-05-24', '1995-11-08'],
+        desc: 'E2:E7 使用公式提取出生日期',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '公式和函数',
+        col: 4,
+        startRow: 2,
+        endRow: 7,
+        formulaFn: (r) => {
+          const expected = ['女', '男', '男', '男', '女', '男'];
+          return { formula: `IF(MOD(MID(B${r},17,1),2)=1,"男","女")`, result: expected[r - 2] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '公式和函数',
+        col: 5,
+        startRow: 2,
+        endRow: 7,
+        formulaFn: (r) => {
+          const expected = ['1981-09-10', '1988-09-12', '1979-03-11', '1974-08-19', '1992-05-24', '1995-11-08'];
+          return { formula: `MID(B${r},7,4)&"-"&MID(B${r},11,2)&"-"&MID(B${r},13,2)`, result: expected[r - 2] };
+        },
+      },
+    ],
+    solutionSummary: '性别：`=IF(MOD(MID(B2,17,1),2)=1,"男","女")`；出生日期：`=MID(B2,7,4)&"-"&MID(B2,11,2)&"-"&MID(B2,13,2)`。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-text-slice', 'fn-mod', 'fn-if'],
+  },
+  {
+    id: 'q-e2-tenure-base',
+    datasetId: 'classic-exp2',
+    sheetName: '公式和函数',
+    title: '工龄工资与基础工资计算',
+    category: 'formula',
+    source: 'classic',
+    difficulty: '基础',
+    points: 6,
+    prompt:
+      '在工作表“公式和函数”中：1）计算工龄工资（H2:H7），规则为每满 1 年工龄增加 50 元（即 工龄*50）；2）计算基础工资（I2:I7），等于基本工资与工龄工资之和。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '公式和函数',
+        range: 'H2:H7',
+        acceptedFunctions: ['*'],
+        expectedValues: [600, 400, 750, 900, 250, 150],
+        desc: 'H2:H7 使用公式计算工龄工资',
+      },
+      {
+        type: 'formula_range',
+        sheet: '公式和函数',
+        range: 'I2:I7',
+        acceptedFunctions: ['+', 'SUM'],
+        expectedValues: [8600, 3900, 6950, 6500, 5050, 4350],
+        desc: 'I2:I7 使用公式计算基础工资',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '公式和函数',
+        col: 8,
+        startRow: 2,
+        endRow: 7,
+        formulaFn: (r) => {
+          const vals = [600, 400, 750, 900, 250, 150];
+          return { formula: `G${r}*50`, result: vals[r - 2] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '公式和函数',
+        col: 9,
+        startRow: 2,
+        endRow: 7,
+        formulaFn: (r) => {
+          const vals = [8600, 3900, 6950, 6500, 5050, 4350];
+          return { formula: `F${r}+H${r}`, result: vals[r - 2] };
+        },
+      },
+    ],
+    solutionSummary: 'H2 输入 `=G2*50`，I2 输入 `=F2+H2`，向下填充至第 7 行。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-sum'],
+  },
+  {
+    id: 'q-e2-vlookup',
+    datasetId: 'classic-exp2',
+    sheetName: '工资表',
+    title: 'VLOOKUP 跨表引用姓名与基础工资',
+    category: 'formula',
+    source: 'classic',
+    difficulty: '进阶',
+    points: 10,
+    prompt:
+      '在工作表“工资表”中，使用 VLOOKUP 函数根据 B 列身份证号从“公式和函数”表中精确引用对应员工的“姓名”（填入 C3:C8）和“基础工资”（填入 D3:D8），注意查找区域使用绝对引用。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '工资表',
+        range: 'C3:C8',
+        acceptedFunctions: ['VLOOKUP'],
+        requireAbsRef: true,
+        expectedValues: ['罗淳雅', '魏懿轩', '朱德厚', '蒋博超', '林诗涵', '张子墨'],
+        desc: 'C3:C8 使用 VLOOKUP+绝对引用获取姓名',
+      },
+      {
+        type: 'formula_range',
+        sheet: '工资表',
+        range: 'D3:D8',
+        acceptedFunctions: ['VLOOKUP'],
+        requireAbsRef: true,
+        expectedValues: [8600, 3900, 6950, 6500, 5050, 4350],
+        desc: 'D3:D8 使用 VLOOKUP+绝对引用获取基础工资',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '工资表',
+        col: 3,
+        startRow: 3,
+        endRow: 8,
+        formulaFn: (r) => {
+          const names = ['罗淳雅', '魏懿轩', '朱德厚', '蒋博超', '林诗涵', '张子墨'];
+          return { formula: `VLOOKUP(B${r},公式和函数!$B$2:$I$7,2,0)`, result: names[r - 3] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '工资表',
+        col: 4,
+        startRow: 3,
+        endRow: 8,
+        formulaFn: (r) => {
+          const bases = [8600, 3900, 6950, 6500, 5050, 4350];
+          return { formula: `VLOOKUP(B${r},公式和函数!$B$2:$I$7,8,0)`, result: bases[r - 3] };
+        },
+      },
+    ],
+    solutionSummary: 'C3 输入 `=VLOOKUP(B3,公式和函数!$B$2:$I$7,2,0)`；D3 输入 `=VLOOKUP(B3,公式和函数!$B$2:$I$7,8,0)`。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-vlookup'],
+  },
+  {
+    id: 'q-e2-tax',
+    datasetId: 'classic-exp2',
+    sheetName: '工资表',
+    title: '应发工资、应纳税所得额、个税与实发工资',
+    category: 'formula',
+    source: 'classic',
+    difficulty: '综合',
+    points: 12,
+    prompt:
+      '在工作表“工资表”中完成薪资计算（第3~8行）：1）H 列“应发工资”=基础工资+奖金+补贴-扣除病事假；2）J 列“应纳税所得额”=应发工资-扣除社保-减除标准(基础数据表!$B$6，值为3500)，若小于0则记为0；3）K 列“应交个人所得税”参照“基础数据表”税率与速算扣除数计算并用 ROUND 保留2位小数；4）L 列“实发工资”=应发工资-扣除社保-应交个人所得税。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '工资表',
+        range: 'H3:H8',
+        acceptedFunctions: ['+', '-', 'SUM'],
+        expectedValues: [9130, 3808, 7710, 7500, 5710, 4700],
+        desc: 'H3:H8 计算应发工资',
+      },
+      {
+        type: 'formula_range',
+        sheet: '工资表',
+        range: 'J3:J8',
+        acceptedFunctions: ['MAX', 'IF'],
+        expectedValues: [5170, 0, 3921, 3650, 1890, 920],
+        desc: 'J3:J8 计算应纳税所得额（不足0取0）',
+      },
+      {
+        type: 'formula_range',
+        sheet: '工资表',
+        range: 'K3:K8',
+        acceptedFunctions: ['IF', 'ROUND', 'VLOOKUP'],
+        expectedValues: [479, 0, 287.1, 260, 84, 27.6],
+        desc: 'K3:K8 计算应交个人所得税',
+      },
+      {
+        type: 'formula_range',
+        sheet: '工资表',
+        range: 'L3:L8',
+        acceptedFunctions: ['-'],
+        expectedValues: [8191, 3499, 7133.9, 6890, 5306, 4392.4],
+        desc: 'L3:L8 计算实发工资',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '工资表',
+        col: 8,
+        startRow: 3,
+        endRow: 8,
+        formulaFn: (r) => {
+          const vals = [9130, 3808, 7710, 7500, 5710, 4700];
+          return { formula: `SUM(D${r}:F${r})-G${r}`, result: vals[r - 3] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '工资表',
+        col: 10,
+        startRow: 3,
+        endRow: 8,
+        formulaFn: (r) => {
+          const vals = [5170, 0, 3921, 3650, 1890, 920];
+          return { formula: `MAX(H${r}-I${r}-基础数据表!$B$6,0)`, result: vals[r - 3] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '工资表',
+        col: 11,
+        startRow: 3,
+        endRow: 8,
+        formulaFn: (r) => {
+          const vals = [479, 0, 287.1, 260, 84, 27.6];
+          return {
+            formula: `ROUND(IF(J${r}<=1500,J${r}*0.03,IF(J${r}<=4500,J${r}*0.1-105,IF(J${r}<=9000,J${r}*0.2-555,J${r}*0.25-1005))),2)`,
+            result: vals[r - 3],
+          };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '工资表',
+        col: 12,
+        startRow: 3,
+        endRow: 8,
+        formulaFn: (r) => {
+          const vals = [8191, 3499, 7133.9, 6890, 5306, 4392.4];
+          return { formula: `H${r}-I${r}-K${r}`, result: vals[r - 3] };
+        },
+      },
+    ],
+    solutionSummary: 'H3=`=SUM(D3:F3)-G3`；J3=`=MAX(H3-I3-基础数据表!$B$6,0)`；K3 用多层 IF 配合 ROUND 算税；L3=`=H3-I3-K3`。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-max-min', 'fn-if', 'fn-round'],
+  },
+
+  // ==================== 经典实验三（classic-exp3）====================
+  {
+    id: 'q-e3-rank-if',
+    datasetId: 'classic-exp3',
+    sheetName: '1.成绩统计与筛选',
+    title: '总分、RANK 排名（绝对引用）与五级制转换',
+    category: 'formula',
+    source: 'classic',
+    difficulty: '进阶',
+    points: 12,
+    prompt:
+      '在工作表“1.成绩统计与筛选”中（第2~11行）：1）H 列使用 SUM 计算每位学生的三科总分；2）I 列使用 RANK（或 RANK.EQ）按总分降序排名（引用区域须加绝对引用）；3）J 列使用嵌套 IF 将“大学英语”（G列）转为五级制：>=90为“优”，>=80为“良”，>=70为“中”，>=60为“及格”，<60为“不及格”。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '1.成绩统计与筛选',
+        range: 'H2:H11',
+        acceptedFunctions: ['SUM'],
+        expectedValues: [253, 230, 225, 246, 248, 262, 183, 256, 191, 250],
+        desc: 'H2:H11 使用 SUM 计算总分',
+      },
+      {
+        type: 'formula_range',
+        sheet: '1.成绩统计与筛选',
+        range: 'I2:I11',
+        acceptedFunctions: ['RANK', 'RANK.EQ'],
+        requireAbsRef: true,
+        expectedValues: [3, 7, 8, 6, 5, 1, 10, 2, 9, 4],
+        desc: 'I2:I11 使用 RANK+绝对引用计算名次',
+      },
+      {
+        type: 'formula_range',
+        sheet: '1.成绩统计与筛选',
+        range: 'J2:J11',
+        acceptedFunctions: ['IF'],
+        expectedValues: ['优', '及格', '良', '及格', '中', '优', '不及格', '良', '中', '良'],
+        desc: 'J2:J11 使用嵌套 IF 转换英语五级制',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '1.成绩统计与筛选',
+        col: 8,
+        startRow: 2,
+        endRow: 11,
+        formulaFn: (r) => {
+          const vals = [253, 230, 225, 246, 248, 262, 183, 256, 191, 250];
+          return { formula: `SUM(E${r}:G${r})`, result: vals[r - 2] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '1.成绩统计与筛选',
+        col: 9,
+        startRow: 2,
+        endRow: 11,
+        formulaFn: (r) => {
+          const vals = [3, 7, 8, 6, 5, 1, 10, 2, 9, 4];
+          return { formula: `RANK(H${r},$H$2:$H$11,0)`, result: vals[r - 2] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '1.成绩统计与筛选',
+        col: 10,
+        startRow: 2,
+        endRow: 11,
+        formulaFn: (r) => {
+          const vals = ['优', '及格', '良', '及格', '中', '优', '不及格', '良', '中', '良'];
+          return {
+            formula: `IF(G${r}>=90,"优",IF(G${r}>=80,"良",IF(G${r}>=70,"中",IF(G${r}>=60,"及格","不及格"))))`,
+            result: vals[r - 2],
+          };
+        },
+      },
+    ],
+    solutionSummary: 'H2=`=SUM(E2:G2)`；I2=`=RANK(H2,$H$2:$H$11,0)`；J2=`=IF(G2>=90,"优",IF(G2>=80,"良",IF(G2>=70,"中",IF(G2>=60,"及格","不及格"))))`。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-sum', 'fn-rank', 'fn-if'],
+  },
+  {
+    id: 'q-e3-countif-avgif',
+    datasetId: 'classic-exp3',
+    sheetName: '1.成绩统计与筛选',
+    title: 'COUNTIF 与 AVERAGEIF 条件统计',
+    category: 'formula',
+    source: 'classic',
+    difficulty: '进阶',
+    points: 8,
+    prompt:
+      '在工作表“1.成绩统计与筛选”中：1）在 L2 单元格使用 COUNTIF 统计 E2:G11 区域中不及格（<60分）的总门次；2）在 L3 单元格使用 AVERAGEIF 计算“男”生的“计算机基础”（E列）平均分。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '1.成绩统计与筛选',
+        range: 'L2',
+        acceptedFunctions: ['COUNTIF'],
+        expectedValues: [3],
+        desc: 'L2 使用 COUNTIF 统计不及格门次',
+      },
+      {
+        type: 'formula_range',
+        sheet: '1.成绩统计与筛选',
+        range: 'L3',
+        acceptedFunctions: ['AVERAGEIF', 'AVERAGEIFS'],
+        expectedValues: [68.8],
+        desc: 'L3 使用 AVERAGEIF 计算男生计算机基础平均分',
+      },
+    ],
+    solutionOps: [
+      { op: 'set_cell', sheet: '1.成绩统计与筛选', cell: 'K2', value: '不及格门数' },
+      { op: 'set_cell', sheet: '1.成绩统计与筛选', cell: 'L2', formula: 'COUNTIF(E2:G11,"<60")', result: 3 },
+      { op: 'set_cell', sheet: '1.成绩统计与筛选', cell: 'K3', value: '男生计算机均分' },
+      { op: 'set_cell', sheet: '1.成绩统计与筛选', cell: 'L3', formula: 'AVERAGEIF(C2:C11,"男",E2:E11)', result: 68.8 },
+    ],
+    solutionSummary: 'L2 输入 `=COUNTIF(E2:G11,"<60")`；L3 输入 `=AVERAGEIF(C2:C11,"男",E2:E11)`。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-countif', 'fn-averageif'],
+  },
+  {
+    id: 'q-e3-sort-filter',
+    datasetId: 'classic-exp3',
+    sheetName: '1.成绩统计与筛选',
+    title: '复制工作表排序与自动筛选',
+    category: 'data',
+    source: 'classic',
+    difficulty: '进阶',
+    points: 8,
+    prompt:
+      '将“1.成绩统计与筛选”复制并重命名为“计算机降序”，在该新表中按“计算机基础”（E列）降序排列；另外将“1.成绩统计与筛选”开启自动筛选（或按姓名筛选）。',
+    rules: [
+      { type: 'sheet_exists', sheetName: '计算机降序', minRows: 11, desc: '存在工作表“计算机降序”' },
+      {
+        type: 'sort_order',
+        sheet: '计算机降序',
+        colIndex: 5,
+        startRow: 2,
+        endRow: 11,
+        order: 'desc',
+        desc: '“计算机降序”表按 E 列降序排列',
+      },
+      { type: 'auto_filter', sheet: '1.成绩统计与筛选', desc: '“1.成绩统计与筛选”启用自动筛选' },
+    ],
+    solutionOps: [
+      { op: 'clone_sheet_sorted', sourceSheet: '1.成绩统计与筛选', newSheetName: '计算机降序', sortCol: 5, order: 'desc' },
+    ],
+    solutionSummary: '右键复制“1.成绩统计与筛选”并重命名为“计算机降序”，点击 E 列后点“数据 → 降序”；原表点击“数据 → 筛选”。',
+    relatedGuideIds: ['guide-sort', 'guide-auto-filter'],
+    relatedFormulaIds: [],
+  },
+  {
+    id: 'q-e3-subtotal-pivot',
+    datasetId: 'classic-exp3',
+    sheetName: '2.分类汇总与透视',
+    title: '分类汇总与数据透视表',
+    category: 'data',
+    source: 'classic',
+    difficulty: '综合',
+    points: 10,
+    prompt:
+      '基于“2.分类汇总与透视”表：1）复制该表并命名为“分类汇总1”，先按“性别”排序，再使用“分类汇总”计算男生和女生的“大学英语”平均成绩；2）插入一个数据透视表放置在新工作表“数据透视表1”中，按“专业”统计各专业男女生人数。',
+    rules: [
+      { type: 'sheet_exists', sheetName: '分类汇总1', minRows: 10, desc: '存在“分类汇总1”工作表' },
+      { type: 'subtotal', sheet: '分类汇总1', groupCol: 3, desc: '“分类汇总1”按性别完成排序并生成 SUBTOTAL 汇总' },
+      { type: 'sheet_exists', sheetName: '数据透视表1', desc: '存在“数据透视表1”工作表' },
+      { type: 'pivot_table', sheetNameHint: '数据透视表1', desc: '工作簿包含有效的数据透视表结构' },
+    ],
+    solutionOps: [
+      {
+        op: 'clone_sheet_subtotal',
+        sourceSheet: '2.分类汇总与透视',
+        newSheetName: '分类汇总1',
+        groupCol: 3,
+        valueCol: 6,
+        agg: 'AVERAGE',
+      },
+      {
+        op: 'create_summary_sheet',
+        newSheetName: '数据透视表1',
+        headers: ['专业', '女', '男', '总计'],
+        rows: [
+          ['交通工程', 0, 2, 2],
+          ['法学', 1, 0, 1],
+          ['计算机', 2, 2, 4],
+        ],
+        note: '标准操作请在 Excel 中使用【插入 → 数据透视表】生成交互透视表',
+      },
+    ],
+    solutionSummary: '先按性别排序，再“数据 → 分类汇总”选性别/平均值/大学英语；透视表将“专业”拖入行，“性别”拖入列，“姓名”拖入值（计数）。',
+    relatedGuideIds: ['guide-subtotal', 'guide-pivot-table'],
+    relatedFormulaIds: ['fn-subtotal'],
+  },
+  {
+    id: 'q-e3-chart',
+    datasetId: 'classic-exp3',
+    sheetName: '3.绘制图表',
+    title: '绘制部门薪资簇状柱形图',
+    category: 'chart',
+    source: 'classic',
+    difficulty: '基础',
+    points: 8,
+    prompt:
+      '在工作表“3.绘制图表”中，以 A2:D6 为数据源（部门、基本工资、绩效工资、奖金），插入一张“簇状柱形图”，并将图表标题修改为“部门薪资构成对比”。',
+    rules: [
+      {
+        type: 'chart_check',
+        sheetNameHint: '3.绘制图表',
+        chartKind: 'bar',
+        titleKeywords: ['部门', '薪资'],
+        desc: '在“3.绘制图表”插入柱形图且标题含“部门薪资”',
+      },
+    ],
+    solutionOps: [],
+    solutionSummary: '选中 A2:D6 → 插入 → 二维柱形图（簇状柱形图）→ 修改图表标题为“部门薪资构成对比”。',
+    relatedGuideIds: ['guide-chart'],
+    relatedFormulaIds: [],
+  },
+
+  // ==================== 原创 1：电商月度销售明细表（orig-ecommerce）====================
+  {
+    id: 'q-ec-sales-share',
+    datasetId: 'orig-ecommerce',
+    sheetName: '销售明细',
+    title: '销售额、合计与占比（绝对引用）',
+    category: 'formula',
+    source: 'original',
+    difficulty: '基础',
+    points: 10,
+    prompt:
+      '在工作表“销售明细”中：1）在 F3:F10 使用公式计算每件商品的“销售额”（单价*销量）；2）在 F11 使用 SUM 计算总销售额；3）在 G3:G10 使用公式计算每件商品“占总销售额比”（销售额/$F$11，须使用绝对引用），并将 G3:G10 设为百分比格式（保留2位小数）。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '销售明细',
+        range: 'F3:F10',
+        acceptedFunctions: ['*'],
+        expectedValues: [13455, 11970, 10320, 9450, 9960, 7080, 8940, 6930],
+        desc: 'F3:F10 计算销售额（单价*销量）',
+      },
+      {
+        type: 'formula_range',
+        sheet: '销售明细',
+        range: 'F11',
+        acceptedFunctions: ['SUM'],
+        expectedValues: [78105],
+        desc: 'F11 使用 SUM 计算总销售额',
+      },
+      {
+        type: 'formula_range',
+        sheet: '销售明细',
+        range: 'G3:G10',
+        acceptedFunctions: ['/'],
+        requireAbsRef: true,
+        expectedValues: [
+          13455 / 78105,
+          11970 / 78105,
+          10320 / 78105,
+          9450 / 78105,
+          9960 / 78105,
+          7080 / 78105,
+          8940 / 78105,
+          6930 / 78105,
+        ],
+        desc: 'G3:G10 使用绝对引用计算销售占比',
+      },
+      { type: 'num_fmt', sheet: '销售明细', range: 'G3:G10', fmtKind: 'percent', desc: 'G3:G10 设置百分比格式' },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '销售明细',
+        col: 6,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = [13455, 11970, 10320, 9450, 9960, 7080, 8940, 6930];
+          return { formula: `D${r}*E${r}`, result: vals[r - 3] };
+        },
+      },
+      { op: 'set_cell', sheet: '销售明细', cell: 'F11', formula: 'SUM(F3:F10)', result: 78105 },
+      {
+        op: 'set_formula_col',
+        sheet: '销售明细',
+        col: 7,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = [13455, 11970, 10320, 9450, 9960, 7080, 8940, 6930];
+          return { formula: `F${r}/$F$11`, result: Number((vals[r - 3] / 78105).toFixed(6)) };
+        },
+      },
+      { op: 'style_range', sheet: '销售明细', range: 'G3:G10', numFmt: '0.00%' },
+    ],
+    solutionSummary: 'F3=`=D3*E3`；F11=`=SUM(F3:F10)`；G3=`=F3/$F$11` 下拉并设为百分比格式。',
+    relatedGuideIds: ['guide-num-fmt'],
+    relatedFormulaIds: ['fn-sum'],
+  },
+  {
+    id: 'q-ec-sumif',
+    datasetId: 'orig-ecommerce',
+    sheetName: '品类统计',
+    title: 'COUNTIF 与 SUMIF 跨表品类统计',
+    category: 'formula',
+    source: 'original',
+    difficulty: '进阶',
+    points: 10,
+    prompt:
+      '在工作表“品类统计”中（第3~5行）：1）在 B3:B5 使用 COUNTIF 统计“销售明细”中各类别的订单数；2）在 C3:C5 使用 SUMIF 统计各类别的总销售额（注意对条件区域和求和区域加绝对引用）。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '品类统计',
+        range: 'B3:B5',
+        acceptedFunctions: ['COUNTIF'],
+        requireAbsRef: true,
+        expectedValues: [3, 3, 2],
+        desc: 'B3:B5 使用 COUNTIF+绝对引用统计订单数',
+      },
+      {
+        type: 'formula_range',
+        sheet: '品类统计',
+        range: 'C3:C5',
+        acceptedFunctions: ['SUMIF'],
+        requireAbsRef: true,
+        expectedValues: [30855, 28860, 18390],
+        desc: 'C3:C5 使用 SUMIF+绝对引用统计类别销售额',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '品类统计',
+        col: 2,
+        startRow: 3,
+        endRow: 5,
+        formulaFn: (r) => {
+          const vals = [3, 3, 2];
+          return { formula: `COUNTIF(销售明细!$B$3:$B$10,A${r})`, result: vals[r - 3] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '品类统计',
+        col: 3,
+        startRow: 3,
+        endRow: 5,
+        formulaFn: (r) => {
+          const vals = [30855, 28860, 18390];
+          return { formula: `SUMIF(销售明细!$B$3:$B$10,A${r},销售明细!$F$3:$F$10)`, result: vals[r - 3] };
+        },
+      },
+    ],
+    solutionSummary: 'B3=`=COUNTIF(销售明细!$B$3:$B$10,A3)`；C3=`=SUMIF(销售明细!$B$3:$B$10,A3,销售明细!$F$3:$F$10)`。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-countif', 'fn-sumif'],
+  },
+  {
+    id: 'q-ec-cond-chart',
+    datasetId: 'orig-ecommerce',
+    sheetName: '品类统计',
+    title: '销售额条件格式与品类占比饼图',
+    category: 'chart',
+    source: 'original',
+    difficulty: '基础',
+    points: 8,
+    prompt:
+      '1）在“销售明细”表为 F3:F10（销售额）设置条件格式，突出显示大于 10000 的单元格；2）在“品类统计”表以 A2:A5 和 C2:C5 为数据源插入一张“饼图”，标题设为“各品类销售额占比”。',
+    rules: [
+      { type: 'conditional_format', sheet: '销售明细', range: 'F3:F10', desc: '销售明细 F3:F10 设置条件格式' },
+      {
+        type: 'chart_check',
+        sheetNameHint: '品类统计',
+        chartKind: 'pie',
+        titleKeywords: ['品类', '占比'],
+        desc: '品类统计表插入饼图且标题含“品类占比”',
+      },
+    ],
+    solutionOps: [
+      { op: 'add_cond_format', sheet: '销售明细', ref: 'F3:F10', ruleDesc: '>10000 突出显示' },
+    ],
+    solutionSummary: '选中 F3:F10 设置条件格式 >10000；在品类统计按 Ctrl 选中 A2:A5 和 C2:C5 插入饼图并改标题。',
+    relatedGuideIds: ['guide-cond-format', 'guide-chart'],
+    relatedFormulaIds: [],
+  },
+
+  // ==================== 原创 2：员工考勤与年度绩效表（orig-hr-kpi）====================
+  {
+    id: 'q-hr-vlookup-if',
+    datasetId: 'orig-hr-kpi',
+    sheetName: '员工考核',
+    title: 'VLOOKUP 查职级底薪与 IF+AND 评定考核等级',
+    category: 'formula',
+    source: 'original',
+    difficulty: '进阶',
+    points: 12,
+    prompt:
+      '在工作表“员工考核”中（第3~10行）：1）G 列使用 VLOOKUP 根据 D 列“职级”从“职级标准”表精确引用“标准底薪”（查找区域须加绝对引用）；2）H 列使用 IF 与 AND 评定等级：出勤率>=95 且 绩效分>=85 为“优秀”，绩效分>=75 为“良好”，其余为“待改进”。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '员工考核',
+        range: 'G3:G10',
+        acceptedFunctions: ['VLOOKUP'],
+        requireAbsRef: true,
+        expectedValues: [10500, 7500, 14500, 7500, 10500, 10500, 7500, 14500],
+        desc: 'G3:G10 使用 VLOOKUP+绝对引用获取标准底薪',
+      },
+      {
+        type: 'formula_range',
+        sheet: '员工考核',
+        range: 'H3:H10',
+        acceptedFunctions: ['IF', 'AND'],
+        expectedValues: ['优秀', '优秀', '良好', '良好', '优秀', '待改进', '优秀', '优秀'],
+        desc: 'H3:H10 使用 IF+AND 评定考核等级',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '员工考核',
+        col: 7,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = [10500, 7500, 14500, 7500, 10500, 10500, 7500, 14500];
+          return { formula: `VLOOKUP(D${r},职级标准!$A$2:$C$4,2,0)`, result: vals[r - 3] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '员工考核',
+        col: 8,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = ['优秀', '优秀', '良好', '良好', '优秀', '待改进', '优秀', '优秀'];
+          return { formula: `IF(AND(E${r}>=95,F${r}>=85),"优秀",IF(F${r}>=75,"良好","待改进"))`, result: vals[r - 3] };
+        },
+      },
+    ],
+    solutionSummary: 'G3=`=VLOOKUP(D3,职级标准!$A$2:$C$4,2,0)`；H3=`=IF(AND(E3>=95,F3>=85),"优秀",IF(F3>=75,"良好","待改进"))`。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-vlookup', 'fn-if', 'fn-and-or'],
+  },
+  {
+    id: 'q-hr-rank-valid',
+    datasetId: 'orig-hr-kpi',
+    sheetName: '员工考核',
+    title: '绩效 RANK 排名与部门下拉列表',
+    category: 'formula',
+    source: 'original',
+    difficulty: '基础',
+    points: 8,
+    prompt:
+      '在工作表“员工考核”中：1）在 I3:I10 使用 RANK（或 RANK.EQ）按 F 列“绩效分”降序计算名次（须加绝对引用）；2）为 C3:C10“部门”列设置下拉列表数据验证，选项为“技术部,产品部,市场部”。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '员工考核',
+        range: 'I3:I10',
+        acceptedFunctions: ['RANK', 'RANK.EQ'],
+        requireAbsRef: true,
+        expectedValues: [2, 5, 4, 7, 6, 8, 3, 1],
+        desc: 'I3:I10 使用 RANK+绝对引用计算绩效排名',
+      },
+      {
+        type: 'data_validation',
+        sheet: '员工考核',
+        range: 'C3:C10',
+        expectedKeywords: ['技术部', '产品部', '市场部'],
+        desc: 'C3:C10 设置部门下拉列表',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '员工考核',
+        col: 9,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = [2, 5, 4, 7, 6, 8, 3, 1];
+          return { formula: `RANK(F${r},$F$3:$F$10,0)`, result: vals[r - 3] };
+        },
+      },
+      { op: 'add_validation_list', sheet: '员工考核', range: 'C3:C10', formulae: ['"技术部,产品部,市场部"'] },
+    ],
+    solutionSummary: 'I3=`=RANK(F3,$F$3:$F$10,0)`；C3:C10 数据验证允许序列，输入 `技术部,产品部,市场部`。',
+    relatedGuideIds: ['guide-data-validation'],
+    relatedFormulaIds: ['fn-rank'],
+  },
+
+  // ==================== 原创 3：高校奖学金综合测评表（orig-scholarship）====================
+  {
+    id: 'q-sch-weighted-if',
+    datasetId: 'orig-scholarship',
+    sheetName: '综测统计',
+    title: '绝对引用加权综测分与多层 IF 评奖',
+    category: 'formula',
+    source: 'original',
+    difficulty: '进阶',
+    points: 12,
+    prompt:
+      '在工作表“综测统计”中（第3~10行）：1）F 列“综测总分”=智育成绩*$H$3 + 德育成绩*$I$3（须使用绝对引用引用权重单元格）；2）G 列使用嵌套 IF 评定奖学金：>=90为“一等奖”，>=85为“二等奖”，>=80为“三等奖”，其余为“无”。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '综测统计',
+        range: 'F3:F10',
+        acceptedFunctions: ['*'],
+        requireAbsRef: true,
+        expectedValues: [91.4, 85.9, 79.2, 94.7, 73.2, 87.1, 66.5, 81.9],
+        desc: 'F3:F10 使用绝对引用计算加权综测总分',
+      },
+      {
+        type: 'formula_range',
+        sheet: '综测统计',
+        range: 'G3:G10',
+        acceptedFunctions: ['IF'],
+        expectedValues: ['一等奖', '二等奖', '无', '一等奖', '无', '二等奖', '无', '三等奖'],
+        desc: 'G3:G10 使用嵌套 IF 评定奖学金等级',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '综测统计',
+        col: 6,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = [91.4, 85.9, 79.2, 94.7, 73.2, 87.1, 66.5, 81.9];
+          return { formula: `D${r}*$H$3+E${r}*$I$3`, result: vals[r - 3] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '综测统计',
+        col: 7,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = ['一等奖', '二等奖', '无', '一等奖', '无', '二等奖', '无', '三等奖'];
+          return {
+            formula: `IF(F${r}>=90,"一等奖",IF(F${r}>=85,"二等奖",IF(F${r}>=80,"三等奖","无")))`,
+            result: vals[r - 3],
+          };
+        },
+      },
+    ],
+    solutionSummary: 'F3=`=D3*$H$3+E3*$I$3`；G3=`=IF(F3>=90,"一等奖",IF(F3>=85,"二等奖",IF(F3>=80,"三等奖","无")))`。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-if'],
+  },
+  {
+    id: 'q-sch-countifs-sort',
+    datasetId: 'orig-scholarship',
+    sheetName: '综测统计',
+    title: 'COUNTIFS 多条件统计与复制表排序',
+    category: 'data',
+    source: 'original',
+    difficulty: '进阶',
+    points: 8,
+    prompt:
+      '1）在“综测统计”表的 H6 单元格使用 COUNTIFS 统计“计科1班”且“综测总分>=85”的人数；2）复制“综测统计”表并命名为“综测降序”，在新表中按“智育成绩”（D列）降序排列。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '综测统计',
+        range: 'H6',
+        acceptedFunctions: ['COUNTIFS'],
+        expectedValues: [2],
+        desc: 'H6 使用 COUNTIFS 统计计科1班高分人数',
+      },
+      { type: 'sheet_exists', sheetName: '综测降序', minRows: 10, desc: '存在工作表“综测降序”' },
+      {
+        type: 'sort_order',
+        sheet: '综测降序',
+        colIndex: 4,
+        startRow: 3,
+        endRow: 10,
+        order: 'desc',
+        desc: '“综测降序”按智育成绩降序排列',
+      },
+    ],
+    solutionOps: [
+      { op: 'set_cell', sheet: '综测统计', cell: 'H5', value: '计科1班>=85人数' },
+      { op: 'set_cell', sheet: '综测统计', cell: 'H6', formula: 'COUNTIFS(C3:C10,"计科1班",F3:F10,">=85")', result: 2 },
+      { op: 'clone_sheet_sorted', sourceSheet: '综测统计', newSheetName: '综测降序', sortCol: 4, order: 'desc' },
+    ],
+    solutionSummary: 'H6=`=COUNTIFS(C3:C10,"计科1班",F3:F10,">=85")`；复制工作表重命名为“综测降序”后按 D 列降序。',
+    relatedGuideIds: ['guide-sort'],
+    relatedFormulaIds: ['fn-countifs'],
+  },
+
+  // ==================== 原创 4：图书馆借阅与逾期统计表（orig-library）====================
+  {
+    id: 'q-lib-left-if',
+    datasetId: 'orig-library',
+    sheetName: '借阅记录',
+    title: 'LEFT 提取分类号与 IF 判逾期罚金',
+    category: 'formula',
+    source: 'original',
+    difficulty: '基础',
+    points: 10,
+    prompt:
+      '在工作表“借阅记录”中（第3~10行）：1）D 列使用 LEFT 提取 C 列索书号的首字母大类（1个字符）；2）F 列使用 IF 判断是否逾期（借阅天数>30 为“是”，否则“否”）；3）G 列使用 IF 计算应缴罚金：若逾期，按超出 30 天的天数每天 0.5 元计算，未逾期为 0。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '借阅记录',
+        range: 'D3:D10',
+        acceptedFunctions: ['LEFT'],
+        expectedValues: ['T', 'F', 'T', 'D', 'T', 'F', 'D', 'O'],
+        desc: 'D3:D10 使用 LEFT 提取索书号首字母',
+      },
+      {
+        type: 'formula_range',
+        sheet: '借阅记录',
+        range: 'F3:F10',
+        acceptedFunctions: ['IF'],
+        expectedValues: ['是', '否', '是', '否', '否', '是', '是', '否'],
+        desc: 'F3:F10 使用 IF 判断是否逾期',
+      },
+      {
+        type: 'formula_range',
+        sheet: '借阅记录',
+        range: 'G3:G10',
+        acceptedFunctions: ['IF', 'MAX'],
+        expectedValues: [6, 0, 2.5, 0, 0, 7.5, 1.5, 0],
+        desc: 'G3:G10 使用公式计算应缴罚金',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '借阅记录',
+        col: 4,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = ['T', 'F', 'T', 'D', 'T', 'F', 'D', 'O'];
+          return { formula: `LEFT(C${r},1)`, result: vals[r - 3] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '借阅记录',
+        col: 6,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = ['是', '否', '是', '否', '否', '是', '是', '否'];
+          return { formula: `IF(E${r}>30,"是","否")`, result: vals[r - 3] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '借阅记录',
+        col: 7,
+        startRow: 3,
+        endRow: 10,
+        formulaFn: (r) => {
+          const vals = [6, 0, 2.5, 0, 0, 7.5, 1.5, 0];
+          return { formula: `IF(E${r}>30,(E${r}-30)*0.5,0)`, result: vals[r - 3] };
+        },
+      },
+    ],
+    solutionSummary: 'D3=`=LEFT(C3,1)`；F3=`=IF(E3>30,"是","否")`；G3=`=IF(E3>30,(E3-30)*0.5,0)`。',
+    relatedGuideIds: [],
+    relatedFormulaIds: ['fn-text-slice', 'fn-if'],
+  },
+  {
+    id: 'q-lib-sumifs-chart',
+    datasetId: 'orig-library',
+    sheetName: '学院统计',
+    title: 'COUNTIFS / SUMIFS 学院逾期汇总与柱形图',
+    category: 'chart',
+    source: 'original',
+    difficulty: '进阶',
+    points: 10,
+    prompt:
+      '在工作表“学院统计”中（第3~5行）：1）B3:B5 使用 COUNTIFS 统计各学院逾期（“是”）的次数；2）C3:C5 使用 SUMIFS 统计各学院逾期罚金总额（须使用绝对引用）；3）以 A2:A5 和 C2:C5 为数据源在当前表插入柱形图，标题包含“逾期罚金”。',
+    rules: [
+      {
+        type: 'formula_range',
+        sheet: '学院统计',
+        range: 'B3:B5',
+        acceptedFunctions: ['COUNTIFS'],
+        requireAbsRef: true,
+        expectedValues: [2, 1, 1],
+        desc: 'B3:B5 使用 COUNTIFS 统计各学院逾期次数',
+      },
+      {
+        type: 'formula_range',
+        sheet: '学院统计',
+        range: 'C3:C5',
+        acceptedFunctions: ['SUMIFS'],
+        requireAbsRef: true,
+        expectedValues: [8.5, 7.5, 1.5],
+        desc: 'C3:C5 使用 SUMIFS 统计各学院逾期罚金总额',
+      },
+      {
+        type: 'chart_check',
+        sheetNameHint: '学院统计',
+        chartKind: 'bar',
+        titleKeywords: ['逾期', '罚金'],
+        desc: '在“学院统计”插入柱形图且标题含“逾期罚金”',
+      },
+    ],
+    solutionOps: [
+      {
+        op: 'set_formula_col',
+        sheet: '学院统计',
+        col: 2,
+        startRow: 3,
+        endRow: 5,
+        formulaFn: (r) => {
+          const vals = [2, 1, 1];
+          return { formula: `COUNTIFS(借阅记录!$B$3:$B$10,A${r},借阅记录!$F$3:$F$10,"是")`, result: vals[r - 3] };
+        },
+      },
+      {
+        op: 'set_formula_col',
+        sheet: '学院统计',
+        col: 3,
+        startRow: 3,
+        endRow: 5,
+        formulaFn: (r) => {
+          const vals = [8.5, 7.5, 1.5];
+          return { formula: `SUMIFS(借阅记录!$G$3:$G$10,借阅记录!$B$3:$B$10,A${r},借阅记录!$F$3:$F$10,"是")`, result: vals[r - 3] };
+        },
+      },
+    ],
+    solutionSummary: 'B3=`=COUNTIFS(借阅记录!$B$3:$B$10,A3,借阅记录!$F$3:$F$10,"是")`；C3=`=SUMIFS(借阅记录!$G$3:$G$10,借阅记录!$B$3:$B$10,A3,借阅记录!$F$3:$F$10,"是")`。',
+    relatedGuideIds: ['guide-chart'],
+    relatedFormulaIds: ['fn-countifs', 'fn-sumifs'],
+  },
+];

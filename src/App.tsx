@@ -30,7 +30,6 @@ export function App() {
   const excelStore = useExcelStore();
 
   const [subject, setSubject] = useState<'cs' | 'excel'>('cs');
-  const [splitScreen, setSplitScreen] = useState(false);
   const [nav, setNav] = useState<NavTarget>({ view: 'dashboard' });
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -163,11 +162,7 @@ export function App() {
       {/* Main Container */}
       <main
         className={`flex-1 w-full mx-auto px-3 sm:px-4 pt-5 transition-all ${
-          subject === 'excel'
-            ? splitScreen
-              ? 'max-w-[460px]'
-              : 'max-w-[720px]'
-            : 'max-w-3xl'
+          subject === 'excel' ? 'max-w-5xl' : 'max-w-3xl'
         }`}
       >
         {subject === 'cs' ? (
@@ -236,14 +231,10 @@ export function App() {
           <ExcelApp
             state={excelStore.state}
             storageAvailable={excelStore.storageAvailable}
-            splitScreen={splitScreen}
-            onToggleSplitScreen={() => setSplitScreen((s) => !s)}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onRecordResult={excelStore.recordResult}
-            onTogglePracticed={excelStore.togglePracticed}
-            onRemoveWrong={excelStore.removeWrong}
-            onSaveQuickExam={excelStore.saveQuickExam}
-            onSaveRealExam={excelStore.saveRealExam}
+            onRecordReport={excelStore.recordExamReport}
+            onUpdateReportAiFeedback={excelStore.updateReportAiFeedback}
+            onUpdateAiConfig={excelStore.updateAiConfig}
+            onClearHistory={excelStore.clearHistory}
           />
         )}
       </main>

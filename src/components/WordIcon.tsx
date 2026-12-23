@@ -165,9 +165,13 @@ function renderGlyph(iconKey: string): React.ReactNode {
     case 'underline':
       return <span className="underline font-bold text-sm leading-none px-0.5">U</span>;
     case 'char-border':
-      return <span className="border border-current px-1 text-xs font-bold leading-tight">A</span>;
+      return (
+        <span className="border border-current px-1 text-xs font-bold leading-tight">A</span>
+      );
     case 'char-shading':
-      return <span className="bg-zinc-400/40 px-1 text-xs font-bold leading-tight rounded-xs">A</span>;
+      return (
+        <span className="bg-zinc-400/40 px-1 text-xs font-bold leading-tight rounded-xs">A</span>
+      );
     case 'char-scale':
       return (
         <svg viewBox="0 0 20 20" className="w-4 h-4">

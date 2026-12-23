@@ -114,6 +114,7 @@ html, body {
   font-size: 18px;
 }
 
+/* Custom thin scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

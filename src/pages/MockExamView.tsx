@@ -29,6 +29,7 @@ function sampleQuestions(objectiveOnly: boolean): Question[] {
     ? ALL_QUESTIONS.filter((q) => q.type === 'single' || q.type === 'boolean')
     : ALL_QUESTIONS.filter((q) => q.type !== 'essay');
 
+  // Weighted proportional sampling across 6 categories to total 50
   const totalPool = pool.length;
   const selected: Question[] = [];
   const usedIds = new Set<string>();
@@ -45,6 +46,7 @@ function sampleQuestions(objectiveOnly: boolean): Question[] {
     }
   }
 
+  // Top up or trim to exact 50
   if (selected.length < 50) {
     const rest = pool.filter((q) => !usedIds.has(q.id)).sort(() => Math.random() - 0.5);
     for (const q of rest) {
@@ -166,6 +168,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
     [examQuestions, userAnswers]
   );
 
+  // Setup Phase
   if (phase === 'setup') {
     return (
       <div className="space-y-6 pb-8">
@@ -254,6 +257,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
           </button>
         </div>
 
+        {/* History */}
         <div className="card-surface rounded-2xl p-5 space-y-3">
           <div className="flex items-center gap-2 font-semibold text-sm text-[var(--text-primary)]">
             <History className="w-4 h-4 text-[var(--accent)]" />
@@ -309,6 +313,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
     );
   }
 
+  // Running Phase
   if (phase === 'running') {
     const currQ = examQuestions[currentIdx];
     return (
@@ -436,6 +441,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
     );
   }
 
+  // Result Phase
   const reviewList = onlyWrongReview
     ? examQuestions.filter((q) => {
         const ua = userAnswers[q.id];
