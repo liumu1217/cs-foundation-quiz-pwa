@@ -154,7 +154,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
             <Award className="w-5 h-5" />
           </div>
           <div className="font-semibold text-sm text-[var(--text-primary)]">模拟考试</div>
-          <div className="text-xs text-[var(--text-muted)] mt-0.5">50 题标准组卷</div>
+          <div className="text-xs text-[var(--text-muted)] mt-0.5">单选30+判断20 · 满分50分</div>
         </button>
 
         <button

@@ -11,7 +11,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { ALL_QUESTIONS, CATEGORIES } from '../data';
-import type { MockExamRecord, Question } from '../types/quiz';
+import type { Category, MockExamRecord, Question } from '../types/quiz';
 import type { QuizState } from '../store/useQuizStore';
 import { QuestionCard } from '../components/QuestionCard';
 import { AnswerSheetDrawer } from '../components/AnswerSheetDrawer';
@@ -24,38 +24,60 @@ interface MockExamViewProps {
   onSaveNote: (qid: string, text: string) => void;
 }
 
-function sampleQuestions(objectiveOnly: boolean): Question[] {
-  const pool = objectiveOnly
-    ? ALL_QUESTIONS.filter((q) => q.type === 'single' || q.type === 'boolean')
-    : ALL_QUESTIONS.filter((q) => q.type !== 'essay');
+/** 2026级计算机与人工智能导论课程考试须知（1210版）：不含 Word 与 PPT */
+export const EXAM_2026_CATEGORIES: readonly Category[] = [
+  '计算机系统基础',
+  'Windows 操作系统',
+  'Excel 电子表格',
+  '计算机网络与 Internet',
+];
 
-  // Weighted proportional sampling across 6 categories to total 50
-  const totalPool = pool.length;
+function pickBalancedByType(
+  pool: Question[],
+  targetCount: number,
+  cats: readonly Category[]
+): Question[] {
+  const total = pool.length;
+  if (total === 0) return [];
   const selected: Question[] = [];
-  const usedIds = new Set<string>();
+  const used = new Set<string>();
 
-  for (const cat of CATEGORIES) {
+  for (const cat of cats) {
     const catPool = pool.filter((q) => q.category === cat);
-    const targetCount = Math.max(1, Math.round((catPool.length / totalPool) * 50));
+    if (catPool.length === 0) continue;
+    const quota = Math.max(1, Math.round((catPool.length / total) * targetCount));
     const shuffled = [...catPool].sort(() => Math.random() - 0.5);
-    for (const q of shuffled.slice(0, targetCount)) {
-      if (selected.length < 50 && !usedIds.has(q.id)) {
+    for (const q of shuffled.slice(0, quota)) {
+      if (selected.length < targetCount && !used.has(q.id)) {
         selected.push(q);
-        usedIds.add(q.id);
+        used.add(q.id);
       }
     }
   }
 
-  // Top up or trim to exact 50
-  if (selected.length < 50) {
-    const rest = pool.filter((q) => !usedIds.has(q.id)).sort(() => Math.random() - 0.5);
+  if (selected.length < targetCount) {
+    const rest = pool.filter((q) => !used.has(q.id)).sort(() => Math.random() - 0.5);
     for (const q of rest) {
-      if (selected.length >= 50) break;
+      if (selected.length >= targetCount) break;
       selected.push(q);
-      usedIds.add(q.id);
+      used.add(q.id);
     }
   }
-  return selected.slice(0, 50);
+  return selected.slice(0, targetCount);
+}
+
+export function sampleQuestions(scopeMode: 'exam2026' | 'all'): Question[] {
+  const cats = scopeMode === 'exam2026' ? EXAM_2026_CATEGORIES : CATEGORIES;
+  const catSet = new Set<string>(cats);
+  const scoped = ALL_QUESTIONS.filter((q) => catSet.has(q.category));
+
+  const singlePool = scoped.filter((q) => q.type === 'single');
+  const boolPool = scoped.filter((q) => q.type === 'boolean');
+
+  // 严格按照 2026 级考试须知：单选 30 道 + 判断 20 道 = 50 道（每题 1 分，共 50 分）
+  const singles = pickBalancedByType(singlePool, 30, cats);
+  const booleans = pickBalancedByType(boolPool, 20, cats);
+  return [...singles, ...booleans];
 }
 
 function formatTime(sec: number): string {
@@ -72,20 +94,20 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
   onSaveNote,
 }) => {
   const [phase, setPhase] = useState<'setup' | 'running' | 'result'>('setup');
-  const [durationMin, setDurationMin] = useState(45);
-  const [objectiveOnly, setObjectiveOnly] = useState(true);
+  const [durationMin, setDurationMin] = useState(35);
+  const [scopeMode, setScopeMode] = useState<'exam2026' | 'all'>('exam2026');
   const [examQuestions, setExamQuestions] = useState<Question[]>([]);
   const [userAnswers, setUserAnswers] = useState<Record<string, string | boolean>>({});
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [remainingSec, setRemainingSec] = useState(45 * 60);
+  const [remainingSec, setRemainingSec] = useState(35 * 60);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [resultRecord, setResultRecord] = useState<MockExamRecord | null>(null);
   const [onlyWrongReview, setOnlyWrongReview] = useState(false);
 
   const startExam = () => {
-    const qs = sampleQuestions(objectiveOnly);
+    const qs = sampleQuestions(scopeMode);
     setExamQuestions(qs);
     setUserAnswers({});
     setFlaggedIds(new Set());
@@ -132,7 +154,8 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
       date: Date.now(),
       totalQuestions: examQuestions.length,
       correctCount,
-      score: Math.round((correctCount / examQuestions.length) * 100),
+      // 按 2026 级考试须知：单选 30 + 判断 20，每题 1 分，理论满分 50 分
+      score: correctCount,
       durationSec: usedSec,
       categoryBreakdown: breakdown,
       questionIds: examQuestions.map((q) => q.id),
@@ -180,29 +203,29 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <h2 className="font-semibold text-lg text-[var(--text-primary)]">标准模拟考试（50 题）</h2>
+          <h2 className="font-semibold text-lg text-[var(--text-primary)]">仿真模拟考试（单选30 + 判断20）</h2>
         </div>
 
         <div className="card-surface rounded-2xl p-5 sm:p-6 space-y-5">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
               <Award className="w-6 h-6" />
             </div>
             <div>
               <h3 className="font-semibold text-base text-[var(--text-primary)]">
-                全真按模块比例随机组卷
+                对齐《2026 级考试须知（1210版）》组卷
               </h3>
-              <p className="text-xs text-[var(--text-muted)]">
-                每场 50 题 · 每题 2 分 · 满分 100 分 · 60 分及格
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                单选 30 道（1分/题）+ 判断 20 道（1分/题）= 理论满分 50 分（30 分及格，另含 WPS 电子表格实操 50 分）
               </p>
             </div>
           </div>
 
           <div className="space-y-4 text-sm">
             <div>
-              <div className="text-xs font-medium text-[var(--text-secondary)] mb-2">考试时长</div>
-              <div className="grid grid-cols-3 gap-2">
-                {[30, 45, 60].map((m) => (
+              <div className="text-xs font-medium text-[var(--text-secondary)] mb-2">建议用时（理论部分）</div>
+              <div className="grid grid-cols-4 gap-2">
+                {[30, 35, 45, 80].map((m) => (
                   <button
                     key={m}
                     type="button"
@@ -220,29 +243,29 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
             </div>
 
             <div>
-              <div className="text-xs font-medium text-[var(--text-secondary)] mb-2">题型范围</div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="text-xs font-medium text-[var(--text-secondary)] mb-2">抽题范围</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => setObjectiveOnly(true)}
-                  className={`py-2.5 px-3 rounded-xl border text-xs font-medium ${
-                    objectiveOnly
+                  onClick={() => setScopeMode('exam2026')}
+                  className={`py-2.5 px-3 rounded-xl border text-xs font-medium text-left ${
+                    scopeMode === 'exam2026'
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
                       : 'border-[var(--border-color)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  纯客观题（单选+判断）
+                  2026 级考纲（系统基础/Win/Excel/网络）
                 </button>
                 <button
                   type="button"
-                  onClick={() => setObjectiveOnly(false)}
-                  className={`py-2.5 px-3 rounded-xl border text-xs font-medium ${
-                    !objectiveOnly
+                  onClick={() => setScopeMode('all')}
+                  className={`py-2.5 px-3 rounded-xl border text-xs font-medium text-left ${
+                    scopeMode === 'all'
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
                       : 'border-[var(--border-color)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  全题型（含填空题）
+                  全六大模块（含 Word / PPT）
                 </button>
               </div>
             </div>
@@ -277,12 +300,17 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                   <div>
                     <div className="font-semibold text-[var(--text-primary)]">
                       {ex.score} 分{' '}
+                      <span className="text-[var(--text-muted)] font-normal">
+                        / {ex.score > 50 ? 100 : 50}
+                      </span>{' '}
                       <span
                         className={
-                          ex.score >= 60 ? 'text-[var(--success)]' : 'text-[var(--danger)]'
+                          (ex.score > 50 ? ex.score >= 60 : ex.score >= 30)
+                            ? 'text-[var(--success)]'
+                            : 'text-[var(--danger)]'
                         }
                       >
-                        ({ex.score >= 60 ? '及格' : '未及格'})
+                        ({(ex.score > 50 ? ex.score >= 60 : ex.score >= 30) ? '及格' : '未及格'})
                       </span>
                     </div>
                     <div className="text-[var(--text-muted)] mt-0.5">
@@ -484,28 +512,45 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
         </button>
       </div>
 
-      {resultRecord && (
+      {resultRecord && (() => {
+        const isOldScale = resultRecord.score > 50;
+        const maxScore = isOldScale ? 100 : 50;
+        const passScore = isOldScale ? 60 : 30;
+        const passed = resultRecord.score >= passScore;
+        const singleTotal = examQuestions.filter((q) => q.type === 'single').length;
+        const singleCorrect = examQuestions.filter(
+          (q) =>
+            q.type === 'single' &&
+            String(userAnswers[q.id] ?? '').trim().toUpperCase() ===
+              String(q.answer).trim().toUpperCase()
+        ).length;
+        const boolTotal = examQuestions.filter((q) => q.type === 'boolean').length;
+        const boolCorrect = examQuestions.filter(
+          (q) => q.type === 'boolean' && userAnswers[q.id] === q.answer
+        ).length;
+
+        return (
         <div className="card-surface rounded-2xl p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-xs text-[var(--text-muted)]">本次模拟考试成绩</div>
+              <div className="text-xs text-[var(--text-muted)]">本次理论模拟考试成绩</div>
               <div className="flex items-baseline gap-2 mt-1">
                 <span
                   className={`text-4xl font-extrabold ${
-                    resultRecord.score >= 60 ? 'text-[var(--success)]' : 'text-[var(--danger)]'
+                    passed ? 'text-[var(--success)]' : 'text-[var(--danger)]'
                   }`}
                 >
                   {resultRecord.score}
                 </span>
-                <span className="text-sm text-[var(--text-muted)]">/ 100 分</span>
+                <span className="text-sm text-[var(--text-muted)]">/ {maxScore} 分</span>
                 <span
                   className={`ml-2 text-xs px-2.5 py-0.5 rounded-full font-semibold ${
-                    resultRecord.score >= 60
+                    passed
                       ? 'bg-[var(--success-soft)] text-[var(--success)]'
                       : 'bg-[var(--danger-soft)] text-[var(--danger)]'
                   }`}
                 >
-                  {resultRecord.score >= 60 ? '恭喜及格' : '仍需加强'}
+                  {passed ? '达到及格线' : '仍需加强'}
                 </span>
               </div>
             </div>
@@ -516,6 +561,29 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
               <div>实际用时 {formatTime(resultRecord.durationSec)}</div>
             </div>
           </div>
+
+          {!isOldScale && (
+            <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="rounded-xl bg-[var(--bg-muted)]/70 p-3">
+                <div className="text-base font-bold text-[var(--text-primary)]">
+                  {singleCorrect} / {singleTotal}
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">单选题得分</div>
+              </div>
+              <div className="rounded-xl bg-[var(--bg-muted)]/70 p-3">
+                <div className="text-base font-bold text-[var(--text-primary)]">
+                  {boolCorrect} / {boolTotal}
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">判断题得分</div>
+              </div>
+              <div className="rounded-xl bg-[var(--bg-muted)]/70 p-3">
+                <div className="text-base font-bold text-[var(--accent-text)]">
+                  {resultRecord.score} / 50
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">理论总分</div>
+              </div>
+            </div>
+          )}
 
           <div className="space-y-2.5 pt-3 border-t border-[var(--border-color)]">
             <div className="text-xs font-semibold text-[var(--text-primary)]">各知识模块得分率</div>
@@ -542,7 +610,8 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
             })}
           </div>
         </div>
-      )}
+        );
+      })()}
 
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-base text-[var(--text-primary)]">
