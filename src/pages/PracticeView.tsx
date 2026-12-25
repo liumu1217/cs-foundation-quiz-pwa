@@ -7,7 +7,7 @@ import {
   Star,
   BookOpenCheck,
 } from 'lucide-react';
-import { ALL_QUESTIONS, CATEGORIES, KEY_FOCUS_GROUPS } from '../data';
+import { ALL_QUESTIONS, CATEGORIES } from '../data';
 import type { Category, Question, QuestionType } from '../types/quiz';
 import type { QuizState } from '../store/useQuizStore';
 import { QuestionCard } from '../components/QuestionCard';
@@ -20,12 +20,11 @@ interface PracticeViewProps {
   startId?: string;
   onlyIds?: string[];
   customTitle?: string;
-  initialOnlyKeyFocus?: boolean;
-  initialSourceTag?: string;
   onBack: () => void;
   onRecordAnswer: (q: Question, userAns: string | boolean, isCorrect: boolean, cat: string) => void;
   onToggleFavorite: (qid: string) => void;
   onSaveNote: (qid: string, note: string) => void;
+  onOpenHandbook?: (cat: Category) => void;
 }
 
 export const PracticeView: React.FC<PracticeViewProps> = ({
@@ -35,18 +34,15 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   startId,
   onlyIds,
   customTitle,
-  initialOnlyKeyFocus = false,
-  initialSourceTag = 'all',
   onBack,
   onRecordAnswer,
   onToggleFavorite,
   onSaveNote,
+  onOpenHandbook,
 }) => {
   const [category, setCategory] = useState<Category | '全部'>(initialCategory);
   const [qType, setQType] = useState<QuestionType | 'all'>('all');
   const [onlyUnanswered, setOnlyUnanswered] = useState(false);
-  const [onlyKeyFocus, setOnlyKeyFocus] = useState(initialOnlyKeyFocus);
-  const [sourceTag, setSourceTag] = useState(initialSourceTag);
   const [reciteMode, setReciteMode] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -69,12 +65,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     if (onlyUnanswered) {
       list = list.filter((q) => !state.answers[q.id]);
     }
-    if (onlyKeyFocus) {
-      list = list.filter((q) => q.isKeyFocus);
-    }
-    if (sourceTag !== 'all') {
-      list = list.filter((q) => q.sourceTag === sourceTag);
-    }
     if (random) {
       const copy = [...list];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -84,7 +74,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       return copy;
     }
     return list;
-  }, [category, qType, onlyUnanswered, onlyKeyFocus, sourceTag, random, onlyIds]);
+  }, [category, qType, onlyUnanswered, random, onlyIds]);
 
   const [currentIdx, setCurrentIdx] = useState(() => {
     if (startId) {
@@ -254,39 +244,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             />
             <span>仅看未做</span>
           </label>
-
-          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs font-medium text-amber-500 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={onlyKeyFocus}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setOnlyKeyFocus(checked);
-                if (!checked) setSourceTag('all');
-                setCurrentIdx(0);
-              }}
-              className="accent-amber-500"
-            />
-            <span>⭐ 仅看重点题</span>
-          </label>
-
-          {onlyKeyFocus && (
-            <select
-              value={sourceTag}
-              onChange={(e) => {
-                setSourceTag(e.target.value);
-                setCurrentIdx(0);
-              }}
-              className="px-3 py-1.5 rounded-xl border border-amber-500/40 bg-[var(--bg-card)] text-xs text-[var(--text-primary)]"
-            >
-              <option value="all">全部 4 组重点</option>
-              {KEY_FOCUS_GROUPS.map((tag) => (
-                <option key={tag} value={tag}>
-                  {tag}
-                </option>
-              ))}
-            </select>
-          )}
         </div>
       )}
 
@@ -303,6 +260,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           onAnswer={handleAnswer}
           onToggleFavorite={() => onToggleFavorite(currentQ.id)}
           onSaveNote={(txt) => onSaveNote(currentQ.id, txt)}
+          onOpenHandbook={onOpenHandbook}
         />
       ) : (
         <div className="card-surface rounded-2xl p-10 text-center text-sm text-[var(--text-muted)]">

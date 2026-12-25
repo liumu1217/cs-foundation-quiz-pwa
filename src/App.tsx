@@ -8,6 +8,7 @@ import { MockExamView } from './pages/MockExamView';
 import { WrongBookView } from './pages/WrongBookView';
 import { FavoritesView } from './pages/FavoritesView';
 import { SearchView } from './pages/SearchView';
+import { KnowledgeHandbookView } from './pages/KnowledgeHandbookView';
 import { ExcelApp } from './pages/excel/ExcelApp';
 import { SettingsModal } from './components/SettingsModal';
 
@@ -177,12 +178,11 @@ export function App() {
                 startId={nav.startId}
                 onlyIds={nav.onlyIds}
                 customTitle={nav.title}
-                initialOnlyKeyFocus={nav.onlyKeyFocus}
-                initialSourceTag={nav.sourceTag}
                 onBack={() => setNav({ view: 'dashboard' })}
                 onRecordAnswer={recordAnswer}
                 onToggleFavorite={toggleFavorite}
                 onSaveNote={saveNote}
+                onOpenHandbook={(cat) => setNav({ view: 'handbook', initialCategory: cat })}
               />
             )}
 
@@ -224,6 +224,15 @@ export function App() {
                 onJumpToQuestion={(qid) =>
                   setNav({ view: 'practice', category: '全部', startId: qid })
                 }
+              />
+            )}
+
+            {nav.view === 'handbook' && (
+              <KnowledgeHandbookView
+                state={state}
+                initialCategory={nav.initialCategory}
+                onBack={() => setNav({ view: 'dashboard' })}
+                onPracticeCategory={(cat) => setNav({ view: 'practice', category: cat })}
               />
             )}
           </>

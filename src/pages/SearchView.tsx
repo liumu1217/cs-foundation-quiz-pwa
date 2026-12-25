@@ -19,7 +19,6 @@ export const SearchView: React.FC<SearchViewProps> = ({ onBack, onJumpToQuestion
         item.question.toLowerCase().includes(q) ||
         item.explanation.toLowerCase().includes(q) ||
         item.knowledgePoint.toLowerCase().includes(q) ||
-        (item.sourceTag && item.sourceTag.toLowerCase().includes(q)) ||
         (item.options && item.options.some((o) => o.toLowerCase().includes(q)))
     ).slice(0, 50);
   }, [query]);
@@ -67,11 +66,6 @@ export const SearchView: React.FC<SearchViewProps> = ({ onBack, onJumpToQuestion
                   <span className="px-2 py-0.5 rounded bg-[var(--bg-muted)] text-[var(--text-secondary)]">
                     {item.category} · {item.knowledgePoint}
                   </span>
-                  {item.isKeyFocus && (
-                    <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-semibold border border-amber-500/30">
-                      ⭐ 重点 · {item.sourceTag || '26级新题'}
-                    </span>
-                  )}
                 </div>
                 <button
                   type="button"

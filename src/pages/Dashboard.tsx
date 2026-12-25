@@ -10,8 +10,9 @@ import {
   Flame,
   ChevronRight,
   CheckCircle2,
+  Library,
 } from 'lucide-react';
-import { ALL_QUESTIONS, BANK_STATS, CATEGORIES, KEY_FOCUS_GROUPS } from '../data';
+import { ALL_QUESTIONS, BANK_STATS, CATEGORIES } from '../data';
 import type { Category } from '../types/quiz';
 import type { QuizState } from '../store/useQuizStore';
 import { calcStreak } from '../store/useQuizStore';
@@ -25,13 +26,12 @@ export type NavTarget =
       startId?: string;
       onlyIds?: string[];
       title?: string;
-      onlyKeyFocus?: boolean;
-      sourceTag?: string;
     }
   | { view: 'exam' }
   | { view: 'wrong' }
   | { view: 'favorites' }
-  | { view: 'search' };
+  | { view: 'search' }
+  | { view: 'handbook'; initialCategory?: Category };
 
 interface DashboardProps {
   state: QuizState;
@@ -48,11 +48,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
   const wrongCount = Object.keys(state.wrongBook).length;
   const favCount = state.favorites.length;
   const streak = calcStreak(state.studyDates);
-  const keyFocusQs = ALL_QUESTIONS.filter((q) => q.isKeyFocus);
-  const keyFocusDone = keyFocusQs.filter((q) => state.answers[q.id]).length;
-  const keyFocusRight = keyFocusQs.filter((q) => state.answers[q.id]?.isCorrect).length;
-  const keyFocusPct = keyFocusQs.length > 0 ? Math.round((keyFocusDone / keyFocusQs.length) * 100) : 0;
-  const keyFocusAcc = keyFocusDone > 0 ? Math.round((keyFocusRight / keyFocusDone) * 100) : 0;
 
   return (
     <div className="space-y-6 pb-8">
@@ -197,80 +192,26 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
           <div className="font-semibold text-sm text-[var(--text-primary)]">全局搜题</div>
           <div className="text-xs text-[var(--text-muted)] mt-0.5">秒查答案与解析</div>
         </button>
-      </div>
 
-      {/* Key Focus 26 Special Section */}
-      {keyFocusQs.length > 0 && (
-        <div className="card-surface rounded-2xl p-4 sm:p-5 border-amber-500/40 bg-amber-500/[0.03] space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
-                  ⭐ 考前重点突击
-                </span>
-                <span className="text-xs text-[var(--text-muted)]">
-                  共 {keyFocusQs.length} 题 · 已刷 {keyFocusDone} 题{keyFocusDone > 0 ? ` · 正确率 ${keyFocusAcc}%` : ''}
-                </span>
-              </div>
-              <h3 className="font-bold text-base text-[var(--text-primary)] mt-1.5">
-                26级重点新题专项（4 组全套）
-              </h3>
+        <button
+          type="button"
+          onClick={() => onNavigate({ view: 'handbook' })}
+          className="col-span-2 sm:col-span-3 card-surface rounded-2xl p-4 text-left border-[var(--accent)]/40 bg-[var(--accent-soft)]/45 hover:border-[var(--accent)] transition-all active:scale-[0.99] flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center shrink-0">
+              <Library className="w-5 h-5" />
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                onNavigate({
-                  view: 'practice',
-                  category: '全部',
-                  onlyKeyFocus: true,
-                  title: '⭐ 26级重点新题专项',
-                })
-              }
-              className="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 transition-colors active:scale-[0.98]"
-            >
-              全部重点开刷 →
-            </button>
+            <div className="min-w-0">
+              <div className="font-bold text-sm text-[var(--text-primary)]">计算机基础知识速记手册</div>
+              <div className="text-xs text-[var(--text-secondary)] truncate">
+                六大模块思维脉络 · 易混对比表 · 速记口诀 · 背诵遮罩自测
+              </div>
+            </div>
           </div>
-
-          <div className="w-full h-1.5 rounded-full bg-[var(--bg-muted)] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-amber-500 transition-all"
-              style={{ width: `${keyFocusPct}%` }}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
-            {KEY_FOCUS_GROUPS.map((tag) => {
-              const gQs = keyFocusQs.filter((q) => q.sourceTag === tag);
-              const gDone = gQs.filter((q) => state.answers[q.id]).length;
-              const shortLabel = tag.replace('26级新题·', '');
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() =>
-                    onNavigate({
-                      view: 'practice',
-                      category: '全部',
-                      onlyKeyFocus: true,
-                      sourceTag: tag,
-                      title: `⭐ ${tag}`,
-                    })
-                  }
-                  className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-2 text-left hover:border-amber-500 transition-colors active:scale-[0.98]"
-                >
-                  <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                    {shortLabel}
-                  </div>
-                  <div className="text-[11px] text-[var(--text-muted)] font-mono mt-0.5">
-                    {gDone}/{gQs.length} 题
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+          <ChevronRight className="w-5 h-5 text-[var(--accent)] shrink-0" />
+        </button>
+      </div>
 
       {/* Category Modules */}
       <div className="space-y-3">

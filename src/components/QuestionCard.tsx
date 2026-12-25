@@ -8,7 +8,7 @@ import {
   Eye,
   Flag,
 } from 'lucide-react';
-import type { Question } from '../types/quiz';
+import type { Category, Question } from '../types/quiz';
 import { RichQuestionText } from './RichQuestionText';
 
 const TYPE_LABELS: Record<Question['type'], string> = {
@@ -40,6 +40,7 @@ export interface QuestionCardProps {
   onToggleFavorite: () => void;
   onSaveNote: (text: string) => void;
   onToggleFlag?: () => void;
+  onOpenHandbook?: (cat: Category) => void;
 }
 
 export const QuestionCard: React.FC<QuestionCardProps> = ({
@@ -56,6 +57,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   onToggleFavorite,
   onSaveNote,
   onToggleFlag,
+  onOpenHandbook,
 }) => {
   const [fillInput, setFillInput] = useState('');
   const [essayDraft, setEssayDraft] = useState('');
@@ -89,11 +91,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   };
 
   return (
-    <div
-      className={`card-surface rounded-2xl p-4 sm:p-6 transition-all ${
-        question.isKeyFocus ? 'border-amber-500/50 ring-1 ring-amber-500/15' : ''
-      }`}
-    >
+    <div className="card-surface rounded-2xl p-4 sm:p-6 transition-all">
       {/* Meta Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -103,11 +101,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           <span className="text-xs px-2.5 py-1 rounded-full bg-[var(--bg-muted)] text-[var(--text-secondary)]">
             {question.category}
           </span>
-          {question.isKeyFocus && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
-              ⭐ 重点 · {question.sourceTag || '26级新题'}
-            </span>
-          )}
           <span className="text-xs text-[var(--text-muted)] font-mono">
             {index + 1} / {total}
           </span>
@@ -418,9 +411,20 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                   : String(question.answer)}
               </span>
             </div>
-            <span className="text-xs px-2 py-0.5 rounded bg-[var(--bg-muted)] text-[var(--text-muted)]">
-              考点：{question.knowledgePoint}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs px-2 py-0.5 rounded bg-[var(--bg-muted)] text-[var(--text-muted)]">
+                考点：{question.knowledgePoint}
+              </span>
+              {onOpenHandbook && (
+                <button
+                  type="button"
+                  onClick={() => onOpenHandbook(question.category)}
+                  className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
+                >
+                  查本模块知识卡 →
+                </button>
+              )}
+            </div>
           </div>
           <div className="text-sm leading-relaxed text-[var(--text-secondary)] bg-[var(--bg-muted)]/70 rounded-xl p-3.5">
             <span className="font-semibold text-[var(--text-primary)]">解析：</span>
