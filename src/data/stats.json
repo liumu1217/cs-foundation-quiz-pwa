@@ -1,24 +1,24 @@
 {
-  "totalRaw": 1160,
+  "totalRaw": 1280,
   "dedupRemoved": 53,
-  "totalFinal": 1107,
+  "totalFinal": 1227,
   "correctedCount": 39,
   "filledAnswerCount": 316,
   "keyFocusCount": 130,
   "keyFocusNewCount": 129,
   "keyFocusMergedCount": 1,
   "byCategory": {
-    "计算机系统基础": 413,
-    "Windows 操作系统": 191,
-    "Word 文字处理": 161,
-    "Excel 电子表格": 155,
+    "Excel 电子表格": 185,
+    "计算机网络与 Internet": 203,
+    "Windows 操作系统": 221,
+    "计算机系统基础": 443,
     "PowerPoint 演示文稿": 14,
-    "计算机网络与 Internet": 173
+    "Word 文字处理": 161
   },
   "byType": {
     "single": 848,
-    "boolean": 91,
     "fill": 165,
+    "boolean": 211,
     "essay": 3
   }
 }
