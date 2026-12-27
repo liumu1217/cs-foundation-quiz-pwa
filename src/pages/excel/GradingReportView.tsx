@@ -12,10 +12,12 @@ import {
   Settings,
   Loader2,
   ArrowLeft,
+  Copy,
+  Check,
 } from 'lucide-react';
 import type { AiTeacherConfig, GeneratedExamPaper, GradingReport } from '../../types/excel';
 import { generateSolutionWorkbook } from '../../utils/excel/workbookGenerator';
-import { requestAiTeacherFeedback } from '../../utils/excel/aiTeacher';
+import { buildAiTeacherPrompt, requestAiTeacherFeedback } from '../../utils/excel/aiTeacher';
 
 interface GradingReportViewProps {
   report: GradingReport;
@@ -41,6 +43,7 @@ export const GradingReportView: React.FC<GradingReportViewProps> = ({
   const [downloadingSol, setDownloadingSol] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
 
   const wrongIds = report.items.filter((i) => i.status !== 'full').map((i) => i.questionId);
 
@@ -61,6 +64,24 @@ export const GradingReportView: React.FC<GradingReportViewProps> = ({
     } finally {
       setDownloadingSol(false);
     }
+  };
+
+  const handleCopyForChat = async () => {
+    const text = buildAiTeacherPrompt(report);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopiedPrompt(true);
+    window.setTimeout(() => setCopiedPrompt(false), 3000);
   };
 
   const handleAskAiTeacher = async () => {
@@ -173,24 +194,42 @@ export const GradingReportView: React.FC<GradingReportViewProps> = ({
             <Sparkles className="w-4 h-4 text-[var(--accent)]" />
             <h3 className="font-bold text-sm text-[var(--text-primary)]">AI 老师深度点评与提分建议</h3>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyForChat}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                copiedPrompt
+                  ? 'bg-[var(--success)] text-white'
+                  : 'bg-[var(--accent)] text-white hover:opacity-95'
+              }`}
+            >
+              {copiedPrompt ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>
+                {copiedPrompt ? '已复制！切回聊天框 Ctrl+V 发送' : '一键复制错题诊断发给哈基米（免 API Key）'}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={onOpenAiConfig}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border-color)] text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border-color)] text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5" />
-              <span>{aiConfig.apiKey ? `${aiConfig.provider.toUpperCase()} 已配置` : '配置 Gemini / AI 接口'}</span>
+              <span>{aiConfig.apiKey ? `${aiConfig.provider.toUpperCase()} 已配置` : '可选：配置 Key'}</span>
             </button>
-            <button
-              type="button"
-              onClick={handleAskAiTeacher}
-              disabled={aiLoading}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs font-bold hover:opacity-95 cursor-pointer"
-            >
-              {aiLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              <span>{report.aiFeedback ? '重新生成点评' : 'AI 老师深度点评'}</span>
-            </button>
+
+            {aiConfig.apiKey && (
+              <button
+                type="button"
+                onClick={handleAskAiTeacher}
+                disabled={aiLoading}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)] text-xs font-bold hover:opacity-90 cursor-pointer"
+              >
+                {aiLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                <span>{report.aiFeedback ? '重新网页直连点评' : '网页直连点评'}</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -204,9 +243,7 @@ export const GradingReportView: React.FC<GradingReportViewProps> = ({
           </div>
         ) : (
           <div className="text-xs text-[var(--text-muted)]">
-            {aiConfig.apiKey
-              ? '点击右侧「AI 老师深度点评」，将根据本次扣分项生成通俗易懂的错因讲解与公式修正建议。'
-              : '提示：纯本地规则引擎已完成全量自动判分；如需 AI 老师语音/文字口吻的额外点评，可点击右上角填入 Gemini 或 OpenAI Key。'}
+            无需配置任何 API Key：点击上方「一键复制错题诊断发给哈基米」，切回对话窗口按 <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-muted)] border border-[var(--border-color)] font-mono">Ctrl + V</kbd> 发送即可获得逐题错因剖析与提分建议。
           </div>
         )}
       </div>

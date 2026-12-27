@@ -37,7 +37,7 @@ export const AI_PROVIDER_PRESETS: Record<
   },
 };
 
-function buildPrompt(report: GradingReport): string {
+export function buildAiTeacherPrompt(report: GradingReport): string {
   const wrongItems = report.items
     .filter((i) => i.status !== 'full')
     .map((item) => {
@@ -76,7 +76,7 @@ export async function requestAiTeacherFeedback(
     throw new Error('请先在 AI 老师设置中填写 API Key');
   }
 
-  const prompt = buildPrompt(report);
+  const prompt = buildAiTeacherPrompt(report);
   const baseUrl = config.baseUrl.replace(/\/+$/, '');
   const model = config.model.trim() || AI_PROVIDER_PRESETS[config.provider].defaultModel;
 
