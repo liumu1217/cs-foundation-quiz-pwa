@@ -16,7 +16,10 @@ import { gradeSubmittedWorkbook } from '../../utils/excel/excelGrader';
 
 interface ExamRunnerProps {
   paper: GeneratedExamPaper;
+  startedAt: number;
+  endAt: number;
   onExit: () => void;
+  onTimeUp: () => void;
   onGraded: (report: GradingReport) => void;
 }
 
@@ -26,9 +29,20 @@ function formatTimer(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export const ExamRunner: React.FC<ExamRunnerProps> = ({ paper, onExit, onGraded }) => {
-  const [remainingSec, setRemainingSec] = useState(paper.durationMinutes * 60);
-  const [elapsedSec, setElapsedSec] = useState(0);
+export const ExamRunner: React.FC<ExamRunnerProps> = ({
+  paper,
+  startedAt,
+  endAt,
+  onExit,
+  onTimeUp,
+  onGraded,
+}) => {
+  const [remainingSec, setRemainingSec] = useState(() =>
+    Math.max(0, Math.ceil((endAt - Date.now()) / 1000))
+  );
+  const [elapsedSec, setElapsedSec] = useState(() =>
+    Math.max(0, Math.floor((Date.now() - startedAt) / 1000))
+  );
   const [downloaded, setDownloaded] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -38,12 +52,15 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({ paper, onExit, onGraded 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setRemainingSec((r) => (r > 0 ? r - 1 : 0));
-      setElapsedSec((e) => e + 1);
-    }, 1000);
+    const sync = () => {
+      const now = Date.now();
+      setRemainingSec(Math.max(0, Math.ceil((endAt - now) / 1000)));
+      setElapsedSec(Math.max(0, Math.floor((now - startedAt) / 1000)));
+    };
+    sync();
+    const timer = window.setInterval(sync, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [startedAt, endAt]);
 
   const handleDownloadStarter = async () => {
     try {
@@ -103,15 +120,16 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({ paper, onExit, onGraded 
           <button
             type="button"
             onClick={onExit}
-            className="p-2 rounded-xl border border-[var(--border-color)] hover:bg-[var(--bg-muted)] text-[var(--text-secondary)]"
-            title="退出本次考试"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-color)] hover:bg-[var(--bg-muted)] text-xs font-semibold text-[var(--text-secondary)] cursor-pointer shrink-0"
+            title="暂离去查公式或手册，本场试题与 45 分钟倒计时保持不变"
           >
             <ArrowLeft className="w-4 h-4" />
+            <span>暂离查公式</span>
           </button>
           <div className="min-w-0">
             <h2 className="font-bold text-sm text-[var(--text-primary)] truncate">{paper.title}</h2>
             <div className="text-xs text-[var(--text-muted)]">
-              共 {paper.questions.length} 道大题 · 满分 {paper.totalPoints} 分 · 仿真机考中（已隐藏答案与提示）
+              共 {paper.questions.length} 道大题 · 满分 {paper.totalPoints} 分 · 限时 45 分钟（暂离不会重置题目）
             </div>
           </div>
         </div>
@@ -139,6 +157,22 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({ paper, onExit, onGraded 
           </button>
         </div>
       </div>
+
+      {/* 时间到提醒 */}
+      {remainingSec === 0 && (
+        <div className="card-surface rounded-2xl p-4 border-l-4 border-l-[var(--danger)] bg-[var(--danger-soft)] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="text-[var(--danger)] font-bold">
+            45 分钟考试时间已到！若已完成请立即上传文件交卷判分，或点击右侧结束本场考试。
+          </div>
+          <button
+            type="button"
+            onClick={onTimeUp}
+            className="px-3.5 py-2 rounded-xl bg-[var(--danger)] text-white font-bold cursor-pointer shrink-0"
+          >
+            结束本场考试
+          </button>
+        </div>
+      )}
 
       {/* 第一步：下载提示 */}
       <div className="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 bg-[var(--accent-soft)]/50">

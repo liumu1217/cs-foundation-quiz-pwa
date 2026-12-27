@@ -4,7 +4,7 @@ export const DEFAULT_AI_CONFIG: AiTeacherConfig = {
   provider: 'gemini',
   baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
   apiKey: '',
-  model: 'gemini-2.5-flash',
+  model: 'gemini-2.5-pro',
 };
 
 export const AI_PROVIDER_PRESETS: Record<
@@ -14,7 +14,7 @@ export const AI_PROVIDER_PRESETS: Record<
   gemini: {
     label: 'Google Gemini（推荐）',
     defaultBaseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-    defaultModel: 'gemini-2.5-flash',
+    defaultModel: 'gemini-2.5-pro',
     placeholderKey: 'AIzaSy...',
   },
   openai: {
@@ -87,7 +87,7 @@ export async function requestAiTeacherFeedback(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
+        generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
       }),
     });
     if (!resp.ok) {

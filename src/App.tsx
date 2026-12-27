@@ -240,6 +240,8 @@ export function App() {
           <ExcelApp
             state={excelStore.state}
             storageAvailable={excelStore.storageAvailable}
+            onStartActiveExam={excelStore.startActiveExam}
+            onClearActiveExam={excelStore.clearActiveExam}
             onRecordReport={excelStore.recordExamReport}
             onUpdateReportAiFeedback={excelStore.updateReportAiFeedback}
             onUpdateAiConfig={excelStore.updateAiConfig}

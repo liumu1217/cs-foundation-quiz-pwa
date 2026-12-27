@@ -4,7 +4,9 @@ import type {
   ExcelExamHistoryItem,
   ExcelSkillCategory,
   ExcelStoreState,
+  GeneratedExamPaper,
   GradingReport,
+  PersistedActiveExam,
 } from '../types/excel';
 import { DEFAULT_AI_CONFIG } from '../utils/excel/aiTeacher';
 
@@ -14,6 +16,7 @@ const INITIAL_STATE: ExcelStoreState = {
   examHistory: [],
   weakQuestionIds: [],
   lastReport: null,
+  activeExam: null,
   aiConfig: DEFAULT_AI_CONFIG,
 };
 
@@ -22,15 +25,25 @@ function loadInitialState(): { state: ExcelStoreState; available: boolean } {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { state: INITIAL_STATE, available: true };
     const parsed = JSON.parse(raw) as Partial<ExcelStoreState>;
+    const rawAi = {
+      ...DEFAULT_AI_CONFIG,
+      ...(parsed.aiConfig || {}),
+    };
+    // 平滑迁移旧版默认 flash 模型到更强的 gemini-2.5-pro
+    if (rawAi.provider === 'gemini' && rawAi.model === 'gemini-2.5-flash') {
+      rawAi.model = 'gemini-2.5-pro';
+    }
+    const now = Date.now();
+    const activeExam =
+      parsed.activeExam && parsed.activeExam.endAt > now ? parsed.activeExam : null;
+
     return {
       state: {
         examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
         weakQuestionIds: Array.isArray(parsed.weakQuestionIds) ? parsed.weakQuestionIds : [],
         lastReport: parsed.lastReport ?? null,
-        aiConfig: {
-          ...DEFAULT_AI_CONFIG,
-          ...(parsed.aiConfig || {}),
-        },
+        activeExam,
+        aiConfig: rawAi,
       },
       available: true,
     };
@@ -80,8 +93,32 @@ export function useExcelStore() {
         examHistory: [historyItem, ...prev.examHistory].slice(0, 30),
         weakQuestionIds: Array.from(nextWeakSet),
         lastReport: report,
+        activeExam: null,
       };
     });
+  }, []);
+
+  const startActiveExam = useCallback((paper: GeneratedExamPaper): PersistedActiveExam => {
+    const startedAt = Date.now();
+    const endAt = startedAt + paper.durationMinutes * 60 * 1000;
+    const persisted: PersistedActiveExam = {
+      id: paper.id,
+      title: paper.title,
+      mode: paper.mode,
+      createdAt: paper.createdAt,
+      durationMinutes: paper.durationMinutes,
+      totalPoints: paper.totalPoints,
+      datasetIds: paper.datasets.map((d) => d.id),
+      questionIds: paper.questions.map((q) => q.id),
+      startedAt,
+      endAt,
+    };
+    setState((prev) => ({ ...prev, activeExam: persisted }));
+    return persisted;
+  }, []);
+
+  const clearActiveExam = useCallback(() => {
+    setState((prev) => ({ ...prev, activeExam: null }));
   }, []);
 
   const updateReportAiFeedback = useCallback((reportId: string, feedback: string) => {
@@ -129,6 +166,7 @@ export function useExcelStore() {
       examHistory: Array.isArray(obj.examHistory) ? obj.examHistory : prev.examHistory,
       weakQuestionIds: Array.isArray(obj.weakQuestionIds) ? obj.weakQuestionIds : prev.weakQuestionIds,
       lastReport: prev.lastReport,
+      activeExam: prev.activeExam,
       aiConfig: obj.aiConfig
         ? { ...prev.aiConfig, ...obj.aiConfig, apiKey: prev.aiConfig.apiKey || obj.aiConfig.apiKey || '' }
         : prev.aiConfig,
@@ -149,6 +187,8 @@ export function useExcelStore() {
     state,
     storageAvailable,
     recordExamReport,
+    startActiveExam,
+    clearActiveExam,
     updateReportAiFeedback,
     updateAiConfig,
     clearHistory,

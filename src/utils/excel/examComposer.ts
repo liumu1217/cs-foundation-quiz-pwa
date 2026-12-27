@@ -5,6 +5,7 @@ import type {
   ExcelSkillCategory,
   GeneratedExamPaper,
   ExcelQuestionSpec,
+  PersistedActiveExam,
 } from '../../types/excel';
 
 export interface ComposeExamOptions {
@@ -84,7 +85,8 @@ export function composeExamPaper(opts: ComposeExamOptions): GeneratedExamPaper {
   const usedDatasetIds = new Set(selected.map((q) => q.datasetId));
   const datasets = EXCEL_DATASETS.filter((d) => usedDatasetIds.has(d.id));
   const totalPoints = selected.reduce((sum, q) => sum + q.points, 0);
-  const durationMinutes = Math.max(15, Math.min(60, Math.round(selected.length * 4.5)));
+  // 统一固定 45 分钟实操考试时长
+  const durationMinutes = 45;
 
   const defaultTitle =
     opts.mode === 'random'
@@ -104,5 +106,35 @@ export function composeExamPaper(opts: ComposeExamOptions): GeneratedExamPaper {
     totalPoints,
     datasets,
     questions: selected,
+  };
+}
+
+/**
+ * 从持久化元数据完整水合出 GeneratedExamPaper，确保 solutionOps.formulaFn 等函数完整恢复
+ */
+export function hydrateExamPaper(meta: PersistedActiveExam): GeneratedExamPaper | null {
+  const dsMap = new Map(EXCEL_DATASETS.map((d) => [d.id, d]));
+  const qMap = new Map(EXCEL_QUESTIONS.map((q) => [q.id, q]));
+
+  const questions = meta.questionIds
+    .map((id) => qMap.get(id))
+    .filter((q): q is ExcelQuestionSpec => Boolean(q));
+
+  if (questions.length === 0) return null;
+
+  const usedDsIds = new Set(meta.datasetIds);
+  const datasets = Array.from(usedDsIds)
+    .map((id) => dsMap.get(id))
+    .filter((d): d is NonNullable<typeof d> => Boolean(d));
+
+  return {
+    id: meta.id,
+    title: meta.title,
+    mode: meta.mode,
+    createdAt: meta.createdAt,
+    durationMinutes: meta.durationMinutes,
+    totalPoints: meta.totalPoints,
+    datasets,
+    questions,
   };
 }

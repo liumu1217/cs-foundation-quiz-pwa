@@ -375,9 +375,23 @@ export interface ExcelExamHistoryItem {
   weakCategories: ExcelSkillCategory[];
 }
 
+export interface PersistedActiveExam {
+  id: string;
+  title: string;
+  mode: 'random' | 'custom' | 'dataset' | 'weakness';
+  createdAt: number;
+  durationMinutes: number;
+  totalPoints: number;
+  datasetIds: string[];
+  questionIds: string[];
+  startedAt: number;
+  endAt: number;
+}
+
 export interface ExcelStoreState {
   examHistory: ExcelExamHistoryItem[];
   weakQuestionIds: string[];
   lastReport: GradingReport | null;
+  activeExam: PersistedActiveExam | null;
   aiConfig: AiTeacherConfig;
 }

@@ -88,6 +88,28 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({ open, onClose, con
               onChange={(e) => setDraft({ ...draft, model: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)]"
             />
+            {draft.provider === 'gemini' && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {[
+                  { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (推荐·强推理)' },
+                  { id: 'gemini-3.1-pro-preview', label: 'gemini-3.1-pro-preview (旗舰)' },
+                  { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (极速)' },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setDraft({ ...draft, model: m.id })}
+                    className={`px-2 py-1 rounded-lg border text-[11px] font-medium cursor-pointer ${
+                      draft.model === m.id
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                        : 'border-[var(--border-color)] text-[var(--text-muted)] hover:bg-[var(--bg-muted)]'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>

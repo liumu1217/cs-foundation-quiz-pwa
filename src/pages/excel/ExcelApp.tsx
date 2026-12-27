@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { Home, SlidersHorizontal, BookOpen, History, Sparkles, Play, Trash2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Home, SlidersHorizontal, BookOpen, History, Sparkles, Play, Trash2, Clock } from 'lucide-react';
 import type { AiTeacherConfig, ExcelStoreState, GeneratedExamPaper, GradingReport } from '../../types/excel';
-import { composeExamPaper, type ComposeExamOptions } from '../../utils/excel/examComposer';
+import { composeExamPaper, hydrateExamPaper, type ComposeExamOptions } from '../../utils/excel/examComposer';
 import { ExcelHome } from './ExcelHome';
 import { ExamComposer } from './ExamComposer';
 import { ExamRunner } from './ExamRunner';
@@ -13,6 +13,8 @@ import { AiConfigModal } from './AiConfigModal';
 interface ExcelAppProps {
   state: ExcelStoreState;
   storageAvailable: boolean;
+  onStartActiveExam: (paper: GeneratedExamPaper) => void;
+  onClearActiveExam: () => void;
   onRecordReport: (report: GradingReport) => void;
   onUpdateReportAiFeedback: (reportId: string, feedback: string) => void;
   onUpdateAiConfig: (cfg: AiTeacherConfig) => void;
@@ -24,15 +26,20 @@ type ExcelTab = 'home' | 'composer' | 'knowledge' | 'history';
 export const ExcelApp: React.FC<ExcelAppProps> = ({
   state,
   storageAvailable,
+  onStartActiveExam,
+  onClearActiveExam,
   onRecordReport,
   onUpdateReportAiFeedback,
   onUpdateAiConfig,
   onClearHistory,
 }) => {
   const [tab, setTab] = useState<ExcelTab>('home');
-  const [activePaper, setActivePaper] = useState<GeneratedExamPaper | null>(null);
+  const [reportPaper, setReportPaper] = useState<GeneratedExamPaper | null>(null);
   const [activeReport, setActiveReport] = useState<GradingReport | null>(null);
-  const [phase, setPhase] = useState<'browse' | 'exam' | 'report'>('browse');
+  const [phase, setPhase] = useState<'browse' | 'exam' | 'report'>(() =>
+    state.activeExam && state.activeExam.endAt > Date.now() ? 'exam' : 'browse'
+  );
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerGuides, setDrawerGuides] = useState<string[]>([]);
@@ -41,15 +48,44 @@ export const ExcelApp: React.FC<ExcelAppProps> = ({
 
   const [aiModalOpen, setAiModalOpen] = useState(false);
 
+  const hydratedActivePaper = useMemo(
+    () => (state.activeExam ? hydrateExamPaper(state.activeExam) : null),
+    [state.activeExam]
+  );
+
+  // 暂离考场浏览公式时，每 1 秒刷新横幅倒计时，并在到期后自动结束本场
+  useEffect(() => {
+    if (!state.activeExam) return;
+    const timer = window.setInterval(() => {
+      const t = Date.now();
+      setNowMs(t);
+      if (state.activeExam && t >= state.activeExam.endAt && phase === 'browse') {
+        onClearActiveExam();
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [state.activeExam, phase, onClearActiveExam]);
+
   const handleStartExam = (opts: ComposeExamOptions) => {
+    // 若当前已有未到期且未交卷的考试，除非是刚交卷后的“错题重考”，否则直接回到原卷续考
+    if (state.activeExam && state.activeExam.endAt > Date.now() && hydratedActivePaper) {
+      setActiveReport(null);
+      setPhase('exam');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const paper = composeExamPaper(opts);
-    setActivePaper(paper);
+    onStartActiveExam(paper);
+    setReportPaper(paper);
     setActiveReport(null);
     setPhase('exam');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleGraded = (report: GradingReport) => {
+    if (hydratedActivePaper) {
+      setReportPaper(hydratedActivePaper);
+    }
     onRecordReport(report);
     setActiveReport(report);
     setPhase('report');
@@ -63,12 +99,18 @@ export const ExcelApp: React.FC<ExcelAppProps> = ({
     setDrawerOpen(true);
   };
 
-  if (phase === 'exam' && activePaper) {
+  if (phase === 'exam' && hydratedActivePaper && state.activeExam) {
     return (
       <div className="pb-12">
         <ExamRunner
-          paper={activePaper}
+          paper={hydratedActivePaper}
+          startedAt={state.activeExam.startedAt}
+          endAt={state.activeExam.endAt}
           onExit={() => setPhase('browse')}
+          onTimeUp={() => {
+            onClearActiveExam();
+            setPhase('browse');
+          }}
           onGraded={handleGraded}
         />
       </div>
@@ -80,7 +122,7 @@ export const ExcelApp: React.FC<ExcelAppProps> = ({
       <div className="pb-12">
         <GradingReportView
           report={activeReport}
-          paper={activePaper}
+          paper={reportPaper}
           aiConfig={state.aiConfig}
           onOpenAiConfig={() => setAiModalOpen(true)}
           onUpdateAiFeedback={onUpdateReportAiFeedback}
@@ -119,6 +161,41 @@ export const ExcelApp: React.FC<ExcelAppProps> = ({
       {!storageAvailable && (
         <div className="p-3 rounded-xl bg-[var(--warning-soft)] text-[var(--warning)] text-xs">
           当前浏览器禁用了本地存储，考试记录仅在本次页面有效。
+        </div>
+      )}
+
+      {/* 考试暂离状态横幅：随时一键返回原考场 */}
+      {state.activeExam && state.activeExam.endAt > nowMs && hydratedActivePaper && (
+        <div className="card-surface rounded-2xl p-3.5 border-l-4 border-l-[var(--accent)] bg-[var(--accent-soft)]/70 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 text-xs">
+            <Clock className="w-4 h-4 text-[var(--accent)] shrink-0" />
+            <div>
+              <span className="font-bold text-[var(--text-primary)]">
+                考试进行中：{state.activeExam.title}
+              </span>
+              <span className="ml-2 font-mono font-bold text-[var(--accent-text)]">
+                剩余 {Math.floor(Math.max(0, state.activeExam.endAt - nowMs) / 60000)}:
+                {String(Math.floor((Math.max(0, state.activeExam.endAt - nowMs) % 60000) / 1000)).padStart(2, '0')}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPhase('exam')}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--accent)] text-white text-xs font-bold cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>立即返回考场</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClearActiveExam}
+              className="px-2.5 py-1.5 rounded-xl border border-[var(--border-color)] text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] cursor-pointer"
+            >
+              放弃本场
+            </button>
+          </div>
         </div>
       )}
 
