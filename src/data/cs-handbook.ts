@@ -417,4 +417,66 @@ export const CS_HANDBOOK: HandbookModule[] = [
       },
     ],
   },
+  // ==================== 7. 人工智能通识 ====================
+  {
+    category: '人工智能通识',
+    shortTitle: 'AI 通识',
+    summary: 'AI 发展与三大学派 · 机器学习与深度学习 · 大语言模型与伦理安全',
+    cards: [
+      {
+        id: 'ai-foundations',
+        title: '人工智能起源、流派与三要素',
+        subtitle: '达特茅斯会议 · 图灵测试 · 算力/算法/数据',
+        tags: ['必考', '概念'],
+        points: [
+          { label: 'AI 诞生标志', detail: '1956 年夏季的达特茅斯会议（Dartmouth Conference）正式提出“人工智能（Artificial Intelligence）”术语，标志着 AI 学科诞生。', maskTarget: '1956 年达特茅斯会议' },
+          { label: '图灵测试（Turing Test）', detail: '由艾伦·图灵于 1950 年提出，用于判断一台机器是否具备与人类相当的智能（在隔绝状态下让测试者无法区分机器与真人）。', maskTarget: '图灵测试' },
+          { label: '现代 AI 三大核心要素', detail: '算力（GPU/TPU 芯片等硬件基础）、算法（模型架构与训练方法）、数据（高质量标注与海量语料）。', maskTarget: '算力、算法、数据' },
+          { label: '弱 AI 与强 AI', detail: '弱人工智能（专用 AI）仅擅长特定任务（如人脸识别、AlphaGo）；强人工智能（通用 AI/AGI）具备与人类相当的全面认知与推理能力，目前尚未完全实现。', maskTarget: '弱人工智能 / 强人工智能' },
+        ],
+        compareTable: {
+          headers: ['AI 三大学派', '核心思想', '典型代表'],
+          rows: [
+            ['符号主义（逻辑学派）', '用符号规则和逻辑推理模拟人类智能', '专家系统、知识图谱'],
+            ['连接主义（仿生学派）', '模仿人脑神经元连接结构进行并行学习', '人工神经网络、深度学习'],
+            ['行为主义（控制论学派）', '通过与环境交互试错和奖励反馈演化智能', '强化学习、机器人控制'],
+          ],
+        },
+        mnemonic: '口诀：五六达特茅斯生，五零图灵测智能；算力算法加数据，符号连接行为三学派。',
+      },
+      {
+        id: 'ai-ml-dl',
+        title: '机器学习与深度学习核心概念',
+        subtitle: '监督/无监督/强化学习 · 神经网络 · CNN/RNN/Transformer',
+        tags: ['高频对比', '核心'],
+        points: [
+          { label: '机器学习三大范式', detail: '监督学习（有标签，做分类/回归）、无监督学习（无标签，做聚类/降维）、强化学习（与环境交互获取奖励最大化）。', maskTarget: '监督 / 无监督 / 强化学习' },
+          { label: '过拟合与欠拟合', detail: '过拟合指模型在训练集表现极好但测试集（新数据）泛化能力差；欠拟合指模型过于简单，连训练规律都未能学到。', maskTarget: '过拟合' },
+          { label: '常用神经网络架构', detail: 'CNN（卷积神经网络）擅长图像/视觉处理；RNN 擅长序列数据；Transformer 基于自注意力机制（Self-Attention），是现代大模型基石。', maskTarget: 'CNN / Transformer' },
+        ],
+        compareTable: {
+          headers: ['学习方式', '训练数据特征', '典型任务', '代表应用'],
+          rows: [
+            ['监督学习', '带人工标注的标签', '分类、回归', '垃圾邮件识别、房价预测'],
+            ['无监督学习', '无标签原始数据', '聚类、降维', '客户分群、异常检测'],
+            ['强化学习', '环境状态与奖惩信号', '序列决策', 'AlphaGo、自动驾驶策略'],
+          ],
+        },
+        pitfalls: ['深度学习（Deep Learning）是机器学习（Machine Learning）的子集，而机器学习又是人工智能（AI）的子集：AI ⊃ 机器学习 ⊃ 深度学习。'],
+      },
+      {
+        id: 'ai-llm-ethics',
+        title: '大语言模型（LLM）、AIGC 与伦理安全',
+        subtitle: 'Token · 预训练/微调 · RAG · 幻觉 · 深度伪造',
+        tags: ['26级热点', '安全'],
+        points: [
+          { label: '大语言模型与 Token', detail: 'LLM 通过“海量无标注文本预训练 + 指令微调”获得能力，输入文本被切分为最小处理单元 Token（词元）进行概率预测。', maskTarget: 'Token（词元）' },
+          { label: 'Prompt 与 RAG', detail: '提示词工程（Prompt）通过优化提问方式引导模型输出；检索增强生成（RAG）先检索外部权威知识库再生成回答，可有效降低错误。', maskTarget: 'RAG（检索增强生成）' },
+          { label: '大模型“幻觉”（Hallucination）', detail: '指大模型一本正经地编造不存在的事实、引用或数据，因此在严肃科研与法律医疗场景必须人工核验。', maskTarget: '幻觉' },
+          { label: 'AI 伦理与安全风险', detail: '包括深度伪造（Deepfake）换脸诈骗、训练数据带来的算法偏见与隐私泄露，以及学术不端（直接代写论文未加核查与声明）。', maskTarget: '深度伪造 / 算法偏见' },
+        ],
+        mnemonic: '口诀：词元预测有幻觉，外挂知识靠 RAG；提示工程控输出，伪造偏见守底线。',
+      },
+    ],
+  },
 ];

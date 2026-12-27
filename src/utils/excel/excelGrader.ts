@@ -42,6 +42,13 @@ function normalizeFormula(raw: string): string {
     .toUpperCase();
 }
 
+function normalizeFormulaResult(res: unknown): CellScalar {
+  if (res === null || res === undefined) return null;
+  if (res instanceof Date) return res.toISOString().slice(0, 10);
+  if (typeof res === 'object' && 'error' in res) return String((res as { error?: unknown }).error);
+  return (res as CellScalar) ?? null;
+}
+
 function extractCellFormulaAndValue(cell: ExcelJS.Cell): {
   formula: string | null;
   value: CellScalar;
@@ -51,19 +58,28 @@ function extractCellFormulaAndValue(cell: ExcelJS.Cell): {
     return { formula: null, value: null };
   }
   if (typeof v === 'object') {
-    if ('formula' in v && typeof v.formula === 'string') {
-      const res = 'result' in v ? (v.result as CellScalar | { error?: string } | Date) : null;
-      if (res instanceof Date) {
-        return { formula: v.formula, value: res.toISOString().slice(0, 10) };
+    if ('formula' in v || 'sharedFormula' in v) {
+      const res = 'result' in v ? normalizeFormulaResult((v as { result?: unknown }).result) : null;
+      let formulaText = typeof cell.formula === 'string' && cell.formula.trim() ? cell.formula.trim() : '';
+      if (!formulaText && 'formula' in v && typeof v.formula === 'string') {
+        formulaText = v.formula.trim();
       }
-      if (res && typeof res === 'object' && 'error' in res) {
-        return { formula: v.formula, value: String(res.error) };
+      if (!formulaText && 'sharedFormula' in v && typeof v.sharedFormula === 'string') {
+        const masterCell = cell.worksheet?.getCell(v.sharedFormula);
+        if (masterCell) {
+          if (typeof masterCell.formula === 'string' && masterCell.formula.trim()) {
+            formulaText = masterCell.formula.trim();
+          } else if (
+            masterCell.value &&
+            typeof masterCell.value === 'object' &&
+            'formula' in masterCell.value &&
+            typeof masterCell.value.formula === 'string'
+          ) {
+            formulaText = masterCell.value.formula.trim();
+          }
+        }
       }
-      return { formula: v.formula, value: (res as CellScalar) ?? null };
-    }
-    if ('sharedFormula' in v) {
-      const res = 'result' in v ? (v.result as CellScalar) : null;
-      return { formula: String(v.sharedFormula || 'SHARED'), value: res ?? null };
+      return { formula: formulaText || null, value: res };
     }
     if ('richText' in v && Array.isArray(v.richText)) {
       return {
@@ -97,6 +113,22 @@ function valuesMatch(actual: CellScalar, expected: CellScalar): boolean {
   return aStr.toLowerCase() === eStr.toLowerCase();
 }
 
+function resolveZipTarget(target: string, baseDir = 'xl/'): string {
+  const cleaned = target.replace(/\\/g, '/').trim();
+  if (!cleaned) return '';
+  const combined = cleaned.startsWith('/') ? cleaned.slice(1) : `${baseDir}${cleaned}`;
+  const parts: string[] = [];
+  for (const seg of combined.split('/')) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') {
+      parts.pop();
+    } else {
+      parts.push(seg);
+    }
+  }
+  return parts.join('/');
+}
+
 async function parseZipMeta(buffer: ArrayBuffer): Promise<ZipWorkbookMeta> {
   const zip = await JSZip.loadAsync(buffer);
   const sheetOrderNames: string[] = [];
@@ -105,33 +137,46 @@ async function parseZipMeta(buffer: ArrayBuffer): Promise<ZipWorkbookMeta> {
   const sheetHasPivot = new Map<string, boolean>();
   const sheetHasComments = new Map<string, boolean>();
   const allChartsXml: { xml: string; sheetName?: string }[] = [];
+  const seenChartPaths = new Set<string>();
 
   const wbXml = (await zip.file('xl/workbook.xml')?.async('string')) || '';
   const wbRelsXml = (await zip.file('xl/_rels/workbook.xml.rels')?.async('string')) || '';
 
-  // 解析 rId -> target
+  // 解析 rId -> target（不依赖属性顺序）
   const ridToTarget = new Map<string, string>();
-  const relRegex = /<Relationship[^>]+Id="([^"]+)"[^>]+Target="([^"]+)"/g;
+  const relTagRegex = /<Relationship\b[^>]*>/g;
   let m: RegExpExecArray | null;
-  while ((m = relRegex.exec(wbRelsXml)) !== null) {
-    ridToTarget.set(m[1], m[2].replace(/^\/?xl\//, 'xl/'));
+  while ((m = relTagRegex.exec(wbRelsXml)) !== null) {
+    const tag = m[0];
+    const idM = /\bId="([^"]+)"/.exec(tag);
+    const targetM = /\bTarget="([^"]+)"/.exec(tag);
+    if (idM && targetM) {
+      ridToTarget.set(idM[1], resolveZipTarget(targetM[1], 'xl/'));
+    }
   }
 
-  const sheetRegex = /<sheet[^>]+name="([^"]+)"[^>]+r:id="([^"]+)"/g;
+  const sheetTagRegex = /<sheet\b[^>]*>/g;
   const sheetTargets: { name: string; path: string }[] = [];
-  while ((m = sheetRegex.exec(wbXml)) !== null) {
-    const name = m[1];
-    const target = ridToTarget.get(m[2]) || '';
-    const fullPath = target.startsWith('xl/') ? target : `xl/${target}`;
-    sheetOrderNames.push(name);
-    sheetTargets.push({ name, path: fullPath });
+  while ((m = sheetTagRegex.exec(wbXml)) !== null) {
+    const tag = m[0];
+    const nameM = /\bname="([^"]+)"/.exec(tag);
+    const ridM = /\br:id="([^"]+)"/.exec(tag);
+    if (nameM && ridM) {
+      const name = nameM[1];
+      const fullPath = ridToTarget.get(ridM[1]) || '';
+      sheetOrderNames.push(name);
+      sheetTargets.push({ name, path: fullPath });
+    }
   }
 
   for (const st of sheetTargets) {
     const xml = (await zip.file(st.path)?.async('string')) || '';
     sheetXmlMap.set(st.name, xml);
 
-    const relPath = st.path.replace('xl/worksheets/', 'xl/worksheets/_rels/') + '.rels';
+    const lastSlash = st.path.lastIndexOf('/');
+    const sheetDir = lastSlash >= 0 ? st.path.slice(0, lastSlash + 1) : 'xl/worksheets/';
+    const sheetFile = lastSlash >= 0 ? st.path.slice(lastSlash + 1) : st.path;
+    const relPath = `${sheetDir}_rels/${sheetFile}.rels`;
     const relXml = (await zip.file(relPath)?.async('string')) || '';
     if (/pivotTable/i.test(relXml)) {
       sheetHasPivot.set(st.name, true);
@@ -142,28 +187,35 @@ async function parseZipMeta(buffer: ArrayBuffer): Promise<ZipWorkbookMeta> {
     if (/drawing/i.test(relXml)) {
       const drawMatch = /Target="([^"]*drawing[^"]*\.xml)"/i.exec(relXml);
       if (drawMatch) {
-        const drawPath = 'xl/' + drawMatch[1].replace(/^\.\.\//, '');
-        const drawRelsPath = drawPath.replace('xl/drawings/', 'xl/drawings/_rels/') + '.rels';
+        const drawPath = resolveZipTarget(drawMatch[1], sheetDir);
+        const dSlash = drawPath.lastIndexOf('/');
+        const drawDir = dSlash >= 0 ? drawPath.slice(0, dSlash + 1) : 'xl/drawings/';
+        const drawFile = dSlash >= 0 ? drawPath.slice(dSlash + 1) : drawPath;
+        const drawRelsPath = `${drawDir}_rels/${drawFile}.rels`;
         const drawRels = (await zip.file(drawRelsPath)?.async('string')) || '';
         const chartMatches = [...drawRels.matchAll(/Target="([^"]*chart[^"]*\.xml)"/gi)];
         if (chartMatches.length > 0) {
           sheetHasChart.set(st.name, true);
           for (const cm of chartMatches) {
-            const cPath = 'xl/' + cm[1].replace(/^\.\.\//, '');
+            const cPath = resolveZipTarget(cm[1], drawDir);
             const cXml = (await zip.file(cPath)?.async('string')) || '';
-            if (cXml) allChartsXml.push({ xml: cXml, sheetName: st.name });
+            if (cXml) {
+              seenChartPaths.add(cPath);
+              allChartsXml.push({ xml: cXml, sheetName: st.name });
+            }
           }
         }
       }
     }
   }
 
-  // Fallback: 扫描全部 chart*.xml
-  if (allChartsXml.length === 0) {
-    for (const fname of Object.keys(zip.files)) {
-      if (/^xl\/charts\/chart\d+\.xml$/i.test(fname)) {
-        const cXml = (await zip.file(fname)?.async('string')) || '';
-        if (cXml) allChartsXml.push({ xml: cXml });
+  // Fallback: 扫描全部未被关联的 chart*.xml（如独立图表工作表）
+  for (const fname of Object.keys(zip.files)) {
+    if (/^xl\/charts\/chart\d+\.xml$/i.test(fname) && !seenChartPaths.has(fname)) {
+      const cXml = (await zip.file(fname)?.async('string')) || '';
+      if (cXml) {
+        seenChartPaths.add(fname);
+        allChartsXml.push({ xml: cXml });
       }
     }
   }
@@ -447,7 +499,7 @@ function evaluateRule(
           if (rule.requireAbsRef && !normF.includes('$')) {
             missingAbsCount++;
           }
-        } else if (value !== null && !rule.allowHardcoded) {
+        } else if (!normF && value !== null && !rule.allowHardcoded) {
           hardcodedCount++;
         }
 
@@ -487,7 +539,8 @@ function evaluateRule(
 
     const allFormulaPass = formulaOk === totalCells;
     const allAbsPass = !rule.requireAbsRef || missingAbsCount === 0;
-    const allValPass = valueOk === totalCells || (allFormulaPass && missingCacheCount === totalCells);
+    const allValPass =
+      valueOk === totalCells || (allFormulaPass && valueOk + missingCacheCount === totalCells);
 
     if (allFormulaPass && allAbsPass && allValPass) {
       return {
@@ -502,7 +555,7 @@ function evaluateRule(
     if (hardcodedCount > 0) reasons.push(`${hardcodedCount} 格为静态死数未用公式`);
     else if (formulaOk < totalCells) reasons.push(`仅 ${formulaOk}/${totalCells} 格包含要求函数(${rule.acceptedFunctions.join('/')})`);
     if (missingAbsCount > 0) reasons.push(`${missingAbsCount} 格漏加 $ 绝对引用`);
-    if (valueOk < totalCells && missingCacheCount < totalCells) {
+    if (valueOk + missingCacheCount < totalCells) {
       reasons.push(`计算结果仅 ${valueOk}/${totalCells} 格匹配期望值（首格实际值：${sampleActualVal ?? '空'}）`);
     }
 
@@ -537,10 +590,25 @@ function evaluateRule(
       for (let c = c1; c <= c2; c++) {
         total++;
         const cell = ws.getRow(r).getCell(c);
+        const targetCell = cell.isMerged && cell.master ? cell.master : cell;
         let pass = true;
-        if (rule.checkBold && !cell.font?.bold) pass = false;
-        if (rule.checkAlignCenter && cell.alignment?.horizontal !== 'center') pass = false;
-        if (rule.checkBorder && (!cell.border || (!cell.border.top && !cell.border.bottom && !cell.border.left && !cell.border.right))) pass = false;
+        if (rule.checkBold && !targetCell.font?.bold) pass = false;
+        if (rule.checkItalic && !targetCell.font?.italic) pass = false;
+        if (rule.checkAlignCenter && targetCell.alignment?.horizontal !== 'center') pass = false;
+        if (
+          rule.checkBorder &&
+          (!cell.border || (!cell.border.top && !cell.border.bottom && !cell.border.left && !cell.border.right)) &&
+          (!targetCell.border ||
+            (!targetCell.border.top && !targetCell.border.bottom && !targetCell.border.left && !targetCell.border.right))
+        ) {
+          pass = false;
+        }
+        if (
+          rule.checkFill &&
+          (!targetCell.fill || (targetCell.fill.type === 'pattern' && targetCell.fill.pattern === 'none'))
+        ) {
+          pass = false;
+        }
         if (pass) ok++;
       }
     }
@@ -591,12 +659,13 @@ function evaluateRule(
 
   if (rule.type === 'data_validation') {
     const xml = zipMeta.sheetXmlMap.get(ws.name) || '';
-    const hasDv = /<dataValidation\b/i.test(xml);
+    const hasDv = /<(?:x14:)?dataValidation\b/i.test(xml);
     if (!hasDv) {
       return { ruleDesc: rule.desc, passed: false, expected: rule.desc, actual: '未检测到数据验证下拉规则' };
     }
     if (rule.expectedKeywords && rule.expectedKeywords.length > 0) {
-      const missing = rule.expectedKeywords.filter((kw) => !xml.includes(kw));
+      const xmlLower = xml.toLowerCase();
+      const missing = rule.expectedKeywords.filter((kw) => !xmlLower.includes(kw.toLowerCase()));
       if (missing.length > 0) {
         return {
           ruleDesc: rule.desc,
@@ -650,6 +719,7 @@ function evaluateRule(
     const nums: number[] = [];
     for (let r = rule.startRow; r <= rule.endRow; r++) {
       const { value } = extractCellFormulaAndValue(ws.getRow(r).getCell(rule.colIndex));
+      if (value === null || value === undefined || String(value).trim() === '') continue;
       const n = Number(value);
       if (!Number.isNaN(n)) nums.push(n);
     }

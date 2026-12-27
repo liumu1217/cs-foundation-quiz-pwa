@@ -149,6 +149,10 @@ export async function generateSolutionWorkbook(paper: GeneratedExamPaper): Promi
         if (!ws) continue;
         ws.headerFooter.oddHeader = op.oddHeader ?? '';
         ws.headerFooter.oddFooter = op.oddFooter ?? '';
+      } else if (op.op === 'add_auto_filter') {
+        const ws = wb.getWorksheet(op.sheet);
+        if (!ws) continue;
+        ws.autoFilter = op.range;
       } else if (op.op === 'add_cond_format') {
         const ws = wb.getWorksheet(op.sheet);
         if (!ws) continue;
@@ -160,7 +164,7 @@ export async function generateSolutionWorkbook(paper: GeneratedExamPaper): Promi
               operator: 'greaterThan',
               priority: 1,
               formulae: [0],
-              style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFF2CC' } } },
+              style: { fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF2CC' } } },
             },
           ],
         });
@@ -168,7 +172,9 @@ export async function generateSolutionWorkbook(paper: GeneratedExamPaper): Promi
         const src = wb.getWorksheet(op.sourceSheet);
         if (!src) continue;
         const cloned = wb.addWorksheet(op.newSheetName);
+        const headerRows = op.headerRows ?? 1;
         const rows: CellScalar[][] = [];
+        let firstHeaderColCount = 1;
         src.eachRow((row, rowNumber) => {
           const arr: CellScalar[] = [];
           row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
@@ -179,12 +185,27 @@ export async function generateSolutionWorkbook(paper: GeneratedExamPaper): Promi
               arr[colNumber - 1] = (val as CellScalar) ?? null;
             }
           });
-          if (rowNumber === 1) {
+          if (rowNumber <= headerRows) {
+            if (rowNumber === 1 && headerRows > 1 && arr.length > 1) {
+              firstHeaderColCount = arr.length;
+              const firstVal = arr[0];
+              if (firstVal !== null && arr.every((v) => v === firstVal)) {
+                cloned.addRow([firstVal]);
+                return;
+              }
+            }
             cloned.addRow(arr);
           } else {
             rows.push(arr);
           }
         });
+        if (headerRows > 1 && firstHeaderColCount > 1) {
+          try {
+            cloned.mergeCells(`A1:${colToLetter(firstHeaderColCount)}1`);
+          } catch {
+            // ignore
+          }
+        }
         rows.sort((a, b) => {
           const av = Number(a[op.sortCol - 1] ?? 0);
           const bv = Number(b[op.sortCol - 1] ?? 0);
@@ -195,47 +216,87 @@ export async function generateSolutionWorkbook(paper: GeneratedExamPaper): Promi
         const src = wb.getWorksheet(op.sourceSheet);
         if (!src) continue;
         const cloned = wb.addWorksheet(op.newSheetName);
-        const header: CellScalar[] = [];
+        const headerRows = op.headerRows ?? 1;
+        const headerCols: CellScalar[] = [];
         const dataRows: CellScalar[][] = [];
+        let firstHeaderColCount = 1;
         src.eachRow((row, rowNumber) => {
           const arr: CellScalar[] = [];
           row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-            arr[colNumber - 1] = (cell.value as CellScalar) ?? null;
+            const val = cell.value;
+            if (val && typeof val === 'object' && 'result' in val) {
+              arr[colNumber - 1] = (val.result as CellScalar) ?? null;
+            } else {
+              arr[colNumber - 1] = (val as CellScalar) ?? null;
+            }
           });
-          if (rowNumber === 1) header.push(...arr);
-          else dataRows.push(arr);
+          if (rowNumber <= headerRows) {
+            if (rowNumber === headerRows) headerCols.push(...arr);
+            if (rowNumber === 1 && headerRows > 1 && arr.length > 1) {
+              firstHeaderColCount = arr.length;
+              const firstVal = arr[0];
+              if (firstVal !== null && arr.every((v) => v === firstVal)) {
+                cloned.addRow([firstVal]);
+                return;
+              }
+            }
+            cloned.addRow(arr);
+          } else {
+            dataRows.push(arr);
+          }
         });
-        cloned.addRow(header);
+        if (headerRows > 1 && firstHeaderColCount > 1) {
+          try {
+            cloned.mergeCells(`A1:${colToLetter(firstHeaderColCount)}1`);
+          } catch {
+            // ignore
+          }
+        }
+        if (op.excludeLastRow && dataRows.length > 0) {
+          dataRows.pop();
+        }
+        if (dataRows.length === 0) continue;
         dataRows.sort((a, b) => String(a[op.groupCol - 1] ?? '').localeCompare(String(b[op.groupCol - 1] ?? ''), 'zh-CN'));
+        const aggLabel = op.agg === 'AVERAGE' ? '平均值' : op.agg === 'MAX' ? '最大值' : '求和';
+        const fnCode = op.agg === 'AVERAGE' ? 1 : op.agg === 'MAX' ? 4 : 9;
+        const computeGroupAgg = (vals: number[]): number => {
+          if (vals.length === 0) return 0;
+          if (op.agg === 'MAX') return Math.max(...vals);
+          const sum = vals.reduce((s, n) => s + n, 0);
+          return op.agg === 'AVERAGE' ? Math.round((sum / vals.length) * 100) / 100 : sum;
+        };
         // 按组插入 SUBTOTAL 汇总行
-        let curRowIdx = 2;
-        let groupStart = 2;
+        let curRowIdx = headerRows + 1;
+        let groupStart = headerRows + 1;
         let lastKey = String(dataRows[0]?.[op.groupCol - 1] ?? '');
+        let groupVals: number[] = [];
         const colLetter = colToLetter(op.valueCol);
+        const rowLen = Math.max(headerCols.length, dataRows[0]?.length ?? 1);
         for (const r of dataRows) {
           const key = String(r[op.groupCol - 1] ?? '');
           if (key !== lastKey) {
-            const subRow = new Array(header.length).fill(null);
-            subRow[op.groupCol - 1] = `${lastKey} 平均值`;
-            const fnCode = op.agg === 'AVERAGE' ? 1 : op.agg === 'MAX' ? 4 : 9;
+            const subRow = new Array(rowLen).fill(null);
+            subRow[op.groupCol - 1] = `${lastKey} ${aggLabel}`;
             subRow[op.valueCol - 1] = {
               formula: `SUBTOTAL(${fnCode},${colLetter}${groupStart}:${colLetter}${curRowIdx - 1})`,
-              result: 0,
+              result: computeGroupAgg(groupVals),
             };
             cloned.addRow(subRow);
             curRowIdx++;
             groupStart = curRowIdx;
             lastKey = key;
+            groupVals = [];
           }
           cloned.addRow(r);
+          const numVal = Number(r[op.valueCol - 1]);
+          if (!Number.isNaN(numVal)) groupVals.push(numVal);
           curRowIdx++;
         }
-        const subRow = new Array(header.length).fill(null);
-        subRow[op.groupCol - 1] = `${lastKey} 平均值`;
-        const fnCode = op.agg === 'AVERAGE' ? 1 : op.agg === 'MAX' ? 4 : 9;
+        const subRow = new Array(rowLen).fill(null);
+        subRow[op.groupCol - 1] = `${lastKey} ${aggLabel}`;
         subRow[op.valueCol - 1] = {
           formula: `SUBTOTAL(${fnCode},${colLetter}${groupStart}:${colLetter}${curRowIdx - 1})`,
-          result: 0,
+          result: computeGroupAgg(groupVals),
         };
         cloned.addRow(subRow);
       } else if (op.op === 'create_summary_sheet') {

@@ -394,7 +394,7 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
     difficulty: '综合',
     points: 12,
     prompt:
-      '在工作表“工资表”中完成薪资计算（第3~8行）：1）H 列“应发工资”=基础工资+奖金+补贴-扣除病事假；2）J 列“应纳税所得额”=应发工资-扣除社保-减除标准(基础数据表!$B$6，值为3500)，若小于0则记为0；3）K 列“应交个人所得税”参照“基础数据表”税率与速算扣除数计算并用 ROUND 保留2位小数；4）L 列“实发工资”=应发工资-扣除社保-应交个人所得税。',
+      '在工作表“工资表”中完成薪资计算（第3~8行）：1）H 列“应发工资”=基础工资+奖金+补贴-扣除病事假；2）J 列“应纳税所得额”=应发工资-扣除社保-减除标准(基础数据表!$B$7，值为3500)，若小于0则记为0；3）K 列“应交个人所得税”参照“基础数据表”税率与速算扣除数计算并用 ROUND 保留2位小数；4）L 列“实发工资”=应发工资-扣除社保-应交个人所得税。',
     rules: [
       {
         type: 'formula_range',
@@ -449,7 +449,7 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
         endRow: 8,
         formulaFn: (r) => {
           const vals = [5170, 0, 3921, 3650, 1890, 920];
-          return { formula: `MAX(H${r}-I${r}-基础数据表!$B$6,0)`, result: vals[r - 3] };
+          return { formula: `MAX(H${r}-I${r}-基础数据表!$B$7,0)`, result: vals[r - 3] };
         },
       },
       {
@@ -478,9 +478,37 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
         },
       },
     ],
-    solutionSummary: 'H3=`=SUM(D3:F3)-G3`；J3=`=MAX(H3-I3-基础数据表!$B$6,0)`；K3 用多层 IF 配合 ROUND 算税；L3=`=H3-I3-K3`。',
+    solutionSummary: 'H3=`=SUM(D3:F3)-G3`；J3=`=MAX(H3-I3-基础数据表!$B$7,0)`；K3 用多层 IF 配合 ROUND 算税；L3=`=H3-I3-K3`。',
     relatedGuideIds: [],
     relatedFormulaIds: ['fn-max-min', 'fn-if', 'fn-round'],
+  },
+  {
+    id: 'q-e2-format-numfmt',
+    datasetId: 'classic-exp2',
+    sheetName: '工资表',
+    title: '工资表边框对齐、两位小数与页脚设置',
+    category: 'format',
+    source: 'classic',
+    difficulty: '基础',
+    points: 6,
+    prompt:
+      '在工作表“工资表”中完成格式与页面设置：1）将 A1:L1 合并后居中并加粗；2）为 A2:L8 区域设置所有框线与水平垂直居中对齐，并将表头 A2:L2 加粗且添加浅色底纹；3）将 D3:L8 薪资与扣税数据设为保留 2 位小数格式（0.00）；4）为“工资表”设置自定义页脚（如“第 &P 页”）。',
+    rules: [
+      { type: 'merge_cells', sheet: '工资表', range: 'A1:L1', desc: 'A1:L1 合并单元格' },
+      { type: 'style_check', sheet: '工资表', range: 'A2:L8', checkBorder: true, checkAlignCenter: true, desc: 'A2:L8 设置边框与居中对齐' },
+      { type: 'num_fmt', sheet: '工资表', range: 'D3:L8', fmtKind: 'decimal2', desc: 'D3:L8 设置保留 2 位小数格式' },
+      { type: 'header_footer', sheet: '工资表', checkFooter: true, desc: '为“工资表”设置自定义页脚' },
+    ],
+    solutionOps: [
+      { op: 'merge_and_title', sheet: '工资表', range: 'A1:L1', bold: true, fontSize: 14 },
+      { op: 'style_range', sheet: '工资表', range: 'A2:L2', bold: true, alignCenter: true, border: true, fillHex: 'FFE8F0FE' },
+      { op: 'style_range', sheet: '工资表', range: 'A3:L8', alignCenter: true, border: true },
+      { op: 'style_range', sheet: '工资表', range: 'D3:L8', numFmt: '0.00' },
+      { op: 'add_header_footer', sheet: '工资表', oddFooter: '&C第 &P 页' },
+    ],
+    solutionSummary: 'A1:L1 合并后居中加粗；A2:L8 加框线并居中；D3:L8 设为数值（保留 2 位小数）；页面布局 → 页眉页脚设置页脚。',
+    relatedGuideIds: ['guide-merge-align', 'guide-border-fill', 'guide-num-fmt', 'guide-comment-hf'],
+    relatedFormulaIds: [],
   },
 
   // ==================== 经典实验三（classic-exp3）====================
@@ -629,6 +657,7 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
     ],
     solutionOps: [
       { op: 'clone_sheet_sorted', sourceSheet: '1.成绩统计与筛选', newSheetName: '计算机降序', sortCol: 5, order: 'desc' },
+      { op: 'add_auto_filter', sheet: '1.成绩统计与筛选', range: 'A1:J11' },
     ],
     solutionSummary: '右键复制“1.成绩统计与筛选”并重命名为“计算机降序”，点击 E 列后点“数据 → 降序”；原表点击“数据 → 筛选”。',
     relatedGuideIds: ['guide-sort', 'guide-auto-filter'],
@@ -666,7 +695,7 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
         headers: ['专业', '女', '男', '总计'],
         rows: [
           ['交通工程', 0, 2, 2],
-          ['法学', 1, 0, 1],
+          ['法学', 2, 0, 2],
           ['计算机', 2, 2, 4],
         ],
         note: '标准操作请在 Excel 中使用【插入 → 数据透视表】生成交互透视表',
@@ -868,6 +897,67 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
     relatedGuideIds: ['guide-cond-format', 'guide-chart'],
     relatedFormulaIds: [],
   },
+  {
+    id: 'q-ec-format-style',
+    datasetId: 'orig-ecommerce',
+    sheetName: '销售明细',
+    title: '销售明细排版与货币、百分比数字格式',
+    category: 'format',
+    source: 'original',
+    difficulty: '基础',
+    points: 6,
+    prompt:
+      '在工作表“销售明细”中完成格式设置：1）将 A1:G1 合并后居中并加粗；2）为 A2:G11 区域设置所有框线并居中对齐，表头 A2:G2 加粗并添加浅色底纹；3）将单价列 D3:D10 设为人民币货币千分符格式（¥#,##0.00），将占总销售额比列 G3:G10 设为百分比格式（保留 1 位小数 0.0%）。',
+    rules: [
+      { type: 'merge_cells', sheet: '销售明细', range: 'A1:G1', desc: 'A1:G1 合并单元格' },
+      { type: 'style_check', sheet: '销售明细', range: 'A2:G11', checkBorder: true, checkAlignCenter: true, desc: 'A2:G11 设置边框与居中对齐' },
+      { type: 'num_fmt', sheet: '销售明细', range: 'D3:D10', fmtKind: 'currency', desc: 'D3:D10 设置货币千分符格式' },
+      { type: 'num_fmt', sheet: '销售明细', range: 'G3:G10', fmtKind: 'percent', desc: 'G3:G10 设置百分比格式' },
+    ],
+    solutionOps: [
+      { op: 'merge_and_title', sheet: '销售明细', range: 'A1:G1', bold: true, fontSize: 14 },
+      { op: 'style_range', sheet: '销售明细', range: 'A2:G2', bold: true, alignCenter: true, border: true, fillHex: 'FFE8F0FE' },
+      { op: 'style_range', sheet: '销售明细', range: 'A3:G11', alignCenter: true, border: true },
+      { op: 'style_range', sheet: '销售明细', range: 'D3:D10', numFmt: '¥#,##0.00' },
+      { op: 'style_range', sheet: '销售明细', range: 'G3:G10', numFmt: '0.0%' },
+    ],
+    solutionSummary: 'A1:G1 合并居中加粗；A2:G11 加框线居中；D3:D10 设为 ¥#,##0.00，G3:G10 设为 0.0%。',
+    relatedGuideIds: ['guide-merge-align', 'guide-border-fill', 'guide-num-fmt'],
+    relatedFormulaIds: [],
+  },
+  {
+    id: 'q-ec-subtotal',
+    datasetId: 'orig-ecommerce',
+    sheetName: '销售明细',
+    title: '销售明细自动筛选与按品类分类汇总',
+    category: 'data',
+    source: 'original',
+    difficulty: '进阶',
+    points: 8,
+    prompt:
+      '在“销售明细”表中开启自动筛选；另外将“销售明细”复制并重命名为“品类销量汇总”，在新表中先按“商品类别”（B列）排序，再对“销量”（E列，不含底部合计行）执行分类汇总（汇总方式为“求和”）。',
+    rules: [
+      { type: 'auto_filter', sheet: '销售明细', desc: '“销售明细”启用自动筛选' },
+      { type: 'sheet_exists', sheetName: '品类销量汇总', minRows: 11, desc: '存在工作表“品类销量汇总”' },
+      { type: 'subtotal', sheet: '品类销量汇总', groupCol: 2, desc: '“品类销量汇总”按商品类别排序并生成 SUBTOTAL 汇总' },
+    ],
+    solutionOps: [
+      { op: 'add_auto_filter', sheet: '销售明细', range: 'A2:G10' },
+      {
+        op: 'clone_sheet_subtotal',
+        sourceSheet: '销售明细',
+        newSheetName: '品类销量汇总',
+        groupCol: 2,
+        valueCol: 5,
+        agg: 'SUM',
+        headerRows: 2,
+        excludeLastRow: true,
+      },
+    ],
+    solutionSummary: '原表 A2:G10 点“数据 → 筛选”；复制工作表重命名为“品类销量汇总”后，先按商品类别排序，再“数据 → 分类汇总”选商品类别/求和/销量。',
+    relatedGuideIds: ['guide-auto-filter', 'guide-sort', 'guide-subtotal'],
+    relatedFormulaIds: ['fn-subtotal'],
+  },
 
   // ==================== 原创 2：员工考勤与年度绩效表（orig-hr-kpi）====================
   {
@@ -975,6 +1065,89 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
     relatedGuideIds: ['guide-data-validation'],
     relatedFormulaIds: ['fn-rank'],
   },
+  {
+    id: 'q-hr-format-cond',
+    datasetId: 'orig-hr-kpi',
+    sheetName: '员工考核',
+    title: '考核表边框、绩效条件格式与单元格批注',
+    category: 'format',
+    source: 'original',
+    difficulty: '基础',
+    points: 6,
+    prompt:
+      '在工作表“员工考核”中完成格式与审阅设置：1）为 A2:I10 区域设置所有框线并居中对齐，表头 A2:I2 加粗且填充浅色底纹；2）为绩效分 F3:F10 设置条件格式，突出显示大于 85 分的记录；3）为 B3 单元格（陈浩）插入批注“重点培养对象”。',
+    rules: [
+      { type: 'style_check', sheet: '员工考核', range: 'A2:I10', checkBorder: true, checkAlignCenter: true, desc: 'A2:I10 设置边框与居中对齐' },
+      { type: 'conditional_format', sheet: '员工考核', range: 'F3:F10', desc: 'F3:F10 设置条件格式' },
+      { type: 'comment', sheet: '员工考核', cell: 'B3', expectedText: '重点培养', desc: 'B3 插入含“重点培养”的批注' },
+    ],
+    solutionOps: [
+      { op: 'style_range', sheet: '员工考核', range: 'A2:I2', bold: true, alignCenter: true, border: true, fillHex: 'FFE8F0FE' },
+      { op: 'style_range', sheet: '员工考核', range: 'A3:I10', alignCenter: true, border: true },
+      { op: 'add_cond_format', sheet: '员工考核', ref: 'F3:F10', ruleDesc: '>85 突出显示' },
+      { op: 'add_comment', sheet: '员工考核', cell: 'B3', text: '重点培养对象' },
+    ],
+    solutionSummary: 'A2:I10 加框线居中；选中 F3:F10 设置条件格式 >85；右键 B3 插入批注“重点培养对象”。',
+    relatedGuideIds: ['guide-border-fill', 'guide-cond-format', 'guide-comment-hf'],
+    relatedFormulaIds: [],
+  },
+  {
+    id: 'q-hr-filter-sort',
+    datasetId: 'orig-hr-kpi',
+    sheetName: '员工考核',
+    title: '员工考核自动筛选与复制表绩效降序',
+    category: 'data',
+    source: 'original',
+    difficulty: '进阶',
+    points: 8,
+    prompt:
+      '在“员工考核”表中开启自动筛选；另外将“员工考核”复制并重命名为“绩效降序”，在“绩效降序”表中按“绩效分”（F列）降序排列。',
+    rules: [
+      { type: 'auto_filter', sheet: '员工考核', desc: '“员工考核”启用自动筛选' },
+      { type: 'sheet_exists', sheetName: '绩效降序', minRows: 10, desc: '存在工作表“绩效降序”' },
+      {
+        type: 'sort_order',
+        sheet: '绩效降序',
+        colIndex: 6,
+        startRow: 3,
+        endRow: 10,
+        order: 'desc',
+        desc: '“绩效降序”按 F 列降序排列',
+      },
+    ],
+    solutionOps: [
+      { op: 'add_auto_filter', sheet: '员工考核', range: 'A2:I10' },
+      { op: 'clone_sheet_sorted', sourceSheet: '员工考核', newSheetName: '绩效降序', sortCol: 6, order: 'desc', headerRows: 2 },
+    ],
+    solutionSummary: '原表点“数据 → 筛选”；复制工作表重命名为“绩效降序”，点击 F 列后点“数据 → 降序”。',
+    relatedGuideIds: ['guide-auto-filter', 'guide-sort'],
+    relatedFormulaIds: [],
+  },
+  {
+    id: 'q-hr-chart',
+    datasetId: 'orig-hr-kpi',
+    sheetName: '员工考核',
+    title: '绘制员工绩效分对比簇状柱形图',
+    category: 'chart',
+    source: 'original',
+    difficulty: '基础',
+    points: 8,
+    prompt:
+      '在工作表“员工考核”中，按住 Ctrl 选中姓名（B2:B10）与绩效分（F2:F10）作为数据源，插入一张“簇状柱形图”，并将图表标题修改为“员工绩效分对比”。',
+    rules: [
+      {
+        type: 'chart_check',
+        sheetNameHint: '员工考核',
+        chartKind: 'bar',
+        titleKeywords: ['绩效'],
+        desc: '在“员工考核”插入柱形图且标题含“绩效”',
+      },
+    ],
+    solutionOps: [],
+    solutionSummary: '选中 B2:B10 后按住 Ctrl 再选 F2:F10，插入 → 簇状柱形图，将标题改为“员工绩效分对比”。',
+    relatedGuideIds: ['guide-chart'],
+    relatedFormulaIds: [],
+  },
 
   // ==================== 原创 3：高校奖学金综合测评表（orig-scholarship）====================
   {
@@ -1070,13 +1243,64 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
       },
     ],
     solutionOps: [
+      { op: 'clone_sheet_sorted', sourceSheet: '综测统计', newSheetName: '综测降序', sortCol: 4, order: 'desc', headerRows: 2 },
       { op: 'set_cell', sheet: '综测统计', cell: 'H5', value: '计科1班>=85人数' },
       { op: 'set_cell', sheet: '综测统计', cell: 'H6', formula: 'COUNTIFS(C3:C10,"计科1班",F3:F10,">=85")', result: 2 },
-      { op: 'clone_sheet_sorted', sourceSheet: '综测统计', newSheetName: '综测降序', sortCol: 4, order: 'desc' },
     ],
     solutionSummary: 'H6=`=COUNTIFS(C3:C10,"计科1班",F3:F10,">=85")`；复制工作表重命名为“综测降序”后按 D 列降序。',
     relatedGuideIds: ['guide-sort'],
     relatedFormulaIds: ['fn-countifs'],
+  },
+  {
+    id: 'q-sch-format-print',
+    datasetId: 'orig-scholarship',
+    sheetName: '综测统计',
+    title: '综测表边框对齐、权重百分比与页眉页脚',
+    category: 'format',
+    source: 'original',
+    difficulty: '基础',
+    points: 6,
+    prompt:
+      '在工作表“综测统计”中完成格式与页面设置：1）为 A2:G10 区域设置所有框线并居中对齐，表头 A2:G2 加粗且填充浅色底纹；2）将权重参数 H3:I3 设置为百分比格式（如 70%、30%）；3）为该表设置自定义页眉（如“信息学院综测统计”）与页脚。',
+    rules: [
+      { type: 'style_check', sheet: '综测统计', range: 'A2:G10', checkBorder: true, checkAlignCenter: true, desc: 'A2:G10 设置边框与居中对齐' },
+      { type: 'num_fmt', sheet: '综测统计', range: 'H3:I3', fmtKind: 'percent', desc: 'H3:I3 设置百分比格式' },
+      { type: 'header_footer', sheet: '综测统计', checkHeader: true, checkFooter: true, desc: '设置自定义页眉与页脚' },
+    ],
+    solutionOps: [
+      { op: 'style_range', sheet: '综测统计', range: 'A2:G2', bold: true, alignCenter: true, border: true, fillHex: 'FFE8F0FE' },
+      { op: 'style_range', sheet: '综测统计', range: 'A3:G10', alignCenter: true, border: true },
+      { op: 'style_range', sheet: '综测统计', range: 'H3:I3', numFmt: '0%' },
+      { op: 'add_header_footer', sheet: '综测统计', oddHeader: '&C信息学院综测统计', oddFooter: '&C第 &P 页' },
+    ],
+    solutionSummary: 'A2:G10 加框线居中；H3:I3 设为百分比 0%；页面布局设置页眉页脚。',
+    relatedGuideIds: ['guide-border-fill', 'guide-num-fmt', 'guide-comment-hf'],
+    relatedFormulaIds: [],
+  },
+  {
+    id: 'q-sch-chart',
+    datasetId: 'orig-scholarship',
+    sheetName: '综测统计',
+    title: '绘制学生智育与德育成绩对比柱形图',
+    category: 'chart',
+    source: 'original',
+    difficulty: '基础',
+    points: 8,
+    prompt:
+      '在工作表“综测统计”中，按住 Ctrl 选中姓名（B2:B10）与智育、德育成绩（D2:E10），插入一张“簇状柱形图”，并将图表标题修改为“学生智育与德育成绩对比”。',
+    rules: [
+      {
+        type: 'chart_check',
+        sheetNameHint: '综测统计',
+        chartKind: 'bar',
+        titleKeywords: ['成绩'],
+        desc: '在“综测统计”插入柱形图且标题含“成绩”',
+      },
+    ],
+    solutionOps: [],
+    solutionSummary: '按住 Ctrl 选中 B2:B10 和 D2:E10，插入 → 簇状柱形图，修改标题为“学生智育与德育成绩对比”。',
+    relatedGuideIds: ['guide-chart'],
+    relatedFormulaIds: [],
   },
 
   // ==================== 原创 4：图书馆借阅与逾期统计表（orig-library）====================
@@ -1221,5 +1445,31 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
     solutionSummary: 'B3=`=COUNTIFS(借阅记录!$B$3:$B$10,A3,借阅记录!$F$3:$F$10,"是")`；C3=`=SUMIFS(借阅记录!$G$3:$G$10,借阅记录!$B$3:$B$10,A3,借阅记录!$F$3:$F$10,"是")`。',
     relatedGuideIds: ['guide-chart'],
     relatedFormulaIds: ['fn-countifs', 'fn-sumifs'],
+  },
+  {
+    id: 'q-lib-format-valid',
+    datasetId: 'orig-library',
+    sheetName: '借阅记录',
+    title: '借阅表边框、学院下拉验证与逾期条件格式',
+    category: 'format',
+    source: 'original',
+    difficulty: '基础',
+    points: 6,
+    prompt:
+      '在工作表“借阅记录”中完成格式与规范设置：1）为 A2:G10 区域设置所有框线并居中对齐，表头 A2:G2 加粗且填充浅色底纹；2）为学院列 B3:B10 设置下拉列表数据验证，允许值为 `计算机学院,经管学院,法学院`；3）为借阅天数 E3:E10 设置条件格式突出显示 >30 天的逾期记录。',
+    rules: [
+      { type: 'style_check', sheet: '借阅记录', range: 'A2:G10', checkBorder: true, checkAlignCenter: true, desc: 'A2:G10 设置边框与居中对齐' },
+      { type: 'data_validation', sheet: '借阅记录', range: 'B3:B10', expectedKeywords: ['计算机学院', '经管学院', '法学院'], desc: 'B3:B10 设置学院下拉列表验证' },
+      { type: 'conditional_format', sheet: '借阅记录', range: 'E3:E10', desc: 'E3:E10 设置借阅天数条件格式' },
+    ],
+    solutionOps: [
+      { op: 'style_range', sheet: '借阅记录', range: 'A2:G2', bold: true, alignCenter: true, border: true, fillHex: 'FFE8F0FE' },
+      { op: 'style_range', sheet: '借阅记录', range: 'A3:G10', alignCenter: true, border: true },
+      { op: 'add_validation_list', sheet: '借阅记录', range: 'B3:B10', formulae: ['"计算机学院,经管学院,法学院"'] },
+      { op: 'add_cond_format', sheet: '借阅记录', ref: 'E3:E10', ruleDesc: '>30 突出显示' },
+    ],
+    solutionSummary: 'A2:G10 加框线居中；B3:B10 数据验证允许序列 `计算机学院,经管学院,法学院`；E3:E10 条件格式 >30。',
+    relatedGuideIds: ['guide-border-fill', 'guide-data-validation', 'guide-cond-format'],
+    relatedFormulaIds: [],
   },
 ];

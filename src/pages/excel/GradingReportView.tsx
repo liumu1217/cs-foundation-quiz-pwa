@@ -41,6 +41,7 @@ export const GradingReportView: React.FC<GradingReportViewProps> = ({
   onBackHome,
 }) => {
   const [downloadingSol, setDownloadingSol] = useState(false);
+  const [solError, setSolError] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
@@ -51,6 +52,7 @@ export const GradingReportView: React.FC<GradingReportViewProps> = ({
     if (!paper) return;
     try {
       setDownloadingSol(true);
+      setSolError(null);
       const bytes = await generateSolutionWorkbook(paper);
       const blob = new Blob([bytes.buffer as ArrayBuffer], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -61,6 +63,8 @@ export const GradingReportView: React.FC<GradingReportViewProps> = ({
       a.download = `${paper.title.replace(/[\\/:*?"<>|]/g, '_')}_标准成品答案.xlsx`;
       a.click();
       URL.revokeObjectURL(url);
+    } catch (err) {
+      setSolError(err instanceof Error ? err.message : '生成标准成品工作簿失败');
     } finally {
       setDownloadingSol(false);
     }
@@ -165,6 +169,11 @@ export const GradingReportView: React.FC<GradingReportViewProps> = ({
             </button>
           )}
         </div>
+        {solError && (
+          <div className="p-2.5 rounded-xl bg-[var(--danger-soft)] text-[var(--danger)] text-xs">
+            {solError}
+          </div>
+        )}
       </div>
 
       {/* 机考高频 5 大冤枉分红色警示区 */}

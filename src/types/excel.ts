@@ -228,6 +228,12 @@ export type SolutionOp =
       newSheetName: string;
       sortCol: number;
       order: 'asc' | 'desc';
+      headerRows?: number;
+    }
+  | {
+      op: 'add_auto_filter';
+      sheet: string;
+      range: string;
     }
   | {
       op: 'clone_sheet_filtered';
@@ -242,6 +248,8 @@ export type SolutionOp =
       groupCol: number; // 1-based
       valueCol: number; // 1-based
       agg: 'AVERAGE' | 'MAX' | 'SUM';
+      headerRows?: number;
+      excludeLastRow?: boolean;
     }
   | {
       op: 'create_summary_sheet';

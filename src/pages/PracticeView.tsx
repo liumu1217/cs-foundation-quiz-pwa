@@ -7,7 +7,7 @@ import {
   Star,
   BookOpenCheck,
 } from 'lucide-react';
-import { ALL_QUESTIONS, CATEGORIES } from '../data';
+import { ALL_QUESTIONS, EXAM_2026_CATEGORIES, NON_EXAM_CATEGORIES } from '../data';
 import type { Category, Question, QuestionType } from '../types/quiz';
 import type { QuizState } from '../store/useQuizStore';
 import { QuestionCard } from '../components/QuestionCard';
@@ -15,7 +15,8 @@ import { AnswerSheetDrawer } from '../components/AnswerSheetDrawer';
 
 interface PracticeViewProps {
   state: QuizState;
-  initialCategory?: Category | '全部';
+  initialCategory?: Category | '考纲范围' | '全部';
+  initialQType?: QuestionType | 'exam_types' | 'all';
   random?: boolean;
   startId?: string;
   onlyIds?: string[];
@@ -29,7 +30,8 @@ interface PracticeViewProps {
 
 export const PracticeView: React.FC<PracticeViewProps> = ({
   state,
-  initialCategory = '全部',
+  initialCategory = '考纲范围',
+  initialQType = 'exam_types',
   random = false,
   startId,
   onlyIds,
@@ -40,8 +42,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   onSaveNote,
   onOpenHandbook,
 }) => {
-  const [category, setCategory] = useState<Category | '全部'>(initialCategory);
-  const [qType, setQType] = useState<QuestionType | 'all'>('all');
+  const [category, setCategory] = useState<Category | '考纲范围' | '全部'>(initialCategory);
+  const [qType, setQType] = useState<QuestionType | 'exam_types' | 'all'>(initialQType);
   const [onlyUnanswered, setOnlyUnanswered] = useState(false);
   const [reciteMode, setReciteMode] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -56,10 +58,15 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       ? ALL_QUESTIONS.filter((q) => onlyIds.includes(q.id))
       : ALL_QUESTIONS;
 
-    if (category !== '全部') {
+    if (category === '考纲范围') {
+      const examSet = new Set<Category>(EXAM_2026_CATEGORIES);
+      list = list.filter((q) => examSet.has(q.category));
+    } else if (category !== '全部') {
       list = list.filter((q) => q.category === category);
     }
-    if (qType !== 'all') {
+    if (qType === 'exam_types') {
+      list = list.filter((q) => q.type === 'single' || q.type === 'boolean');
+    } else if (qType !== 'all') {
       list = list.filter((q) => q.type === qType);
     }
     if (onlyUnanswered) {
@@ -204,15 +211,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <select
             value={category}
             onChange={(e) => {
-              setCategory(e.target.value as Category | '全部');
+              setCategory(e.target.value as Category | '考纲范围' | '全部');
               setCurrentIdx(0);
             }}
             className="px-3 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] text-xs text-[var(--text-primary)]"
           >
-            <option value="全部">全部模块</option>
-            {CATEGORIES.map((c) => (
+            <option value="考纲范围">2026 级考纲（4 大必考模块）</option>
+            <option value="全部">全部七大模块</option>
+            {EXAM_2026_CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {c}
+              </option>
+            ))}
+            {NON_EXAM_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}（非考纲）
               </option>
             ))}
           </select>
@@ -220,11 +233,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <select
             value={qType}
             onChange={(e) => {
-              setQType(e.target.value as QuestionType | 'all');
+              setQType(e.target.value as QuestionType | 'exam_types' | 'all');
               setCurrentIdx(0);
             }}
             className="px-3 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] text-xs text-[var(--text-primary)]"
           >
+            <option value="exam_types">仅考纲题型（单选+判断）</option>
             <option value="all">全部题型</option>
             <option value="single">单选题</option>
             <option value="boolean">判断题</option>

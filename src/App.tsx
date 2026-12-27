@@ -174,6 +174,7 @@ export function App() {
               <PracticeView
                 state={state}
                 initialCategory={nav.category}
+                initialQType={nav.initialQType}
                 random={nav.random}
                 startId={nav.startId}
                 onlyIds={nav.onlyIds}
@@ -222,7 +223,7 @@ export function App() {
               <SearchView
                 onBack={() => setNav({ view: 'dashboard' })}
                 onJumpToQuestion={(qid) =>
-                  setNav({ view: 'practice', category: '全部', startId: qid })
+                  setNav({ view: 'practice', category: '全部', initialQType: 'all', startId: qid })
                 }
               />
             )}

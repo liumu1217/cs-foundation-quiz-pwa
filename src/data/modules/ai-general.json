@@ -1,0 +1,682 @@
+[
+  {
+    "id": "ai-001",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "1956年夏季，约翰·麦卡锡、马文·明斯基等学者召开了被公认为“人工智能正式诞生”的学术会议，该会议是？",
+    "options": [
+      "达特茅斯会议",
+      "图灵学术研讨会",
+      "阿西洛马会议",
+      "布尔代数年会"
+    ],
+    "answer": "A",
+    "explanation": "1956年夏天，麦卡锡等人在美国达特茅斯学院召开研讨会，首次正式提出“人工智能（Artificial Intelligence）”这一术语，标志着AI学科的诞生。",
+    "knowledgePoint": "人工智能诞生",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-002",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "艾伦·图灵在1950年发表的《计算机器与智能》中提出了“图灵测试”，其核心目的是？",
+    "options": [
+      "评估计算机的浮点运算速度",
+      "判断机器是否具备人类水平的表现智能",
+      "验证神经网络的反向传播收敛性",
+      "测量算法的时间复杂度"
+    ],
+    "answer": "B",
+    "explanation": "图灵测试通过让人类测试者在不知情的情况下与机器和人类同时进行文本对话，若测试者无法可靠区分机器与人类，则认为机器通过了测试。",
+    "knowledgePoint": "图灵测试",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-003",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "从智能能力范围划分，目前绝大多数已落地的AI系统（如语音识别、图像分类、围棋AI）都属于？",
+    "options": [
+      "强人工智能（AGI）",
+      "超人工智能（ASI）",
+      "弱人工智能（ANI）",
+      "通用意识智能"
+    ],
+    "answer": "C",
+    "explanation": "弱人工智能（狭义人工智能，ANI）专注于解决特定领域或单一任务，无法像人类一样跨领域通用推理；目前商用AI均属此类。",
+    "knowledgePoint": "弱人工智能与强人工智能",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-004",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "主张“智能的本质是符号操作和逻辑推理”，并催生了早期专家系统的人工智能学派是？",
+    "options": [
+      "连接主义",
+      "行为主义",
+      "符号主义",
+      "进化主义"
+    ],
+    "answer": "C",
+    "explanation": "符号主义（逻辑主义）认为人的认知过程就是符号表示与逻辑推理的过程，早期专家系统和知识工程均以此为基础。",
+    "knowledgePoint": "人工智能三大学派",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-005",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "下列关于人工智能“连接主义”学派的描述，最准确的是？",
+    "options": [
+      "强调通过人工编写规则库实现推理",
+      "主张模仿生物大脑神经元网络结构与学习机制",
+      "认为智能只能通过智能体与环境试错产生",
+      "完全不需要训练数据即可完成任务"
+    ],
+    "answer": "B",
+    "explanation": "连接主义（仿生学派）主张通过模拟人脑神经元之间的连接与权重调整来实现智能，深度学习正是连接主义的典型代表。",
+    "knowledgePoint": "连接主义学派",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-006",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "当代人工智能得以快速发展并大规模落地的三大核心驱动力（三要素）通常是指？",
+    "options": [
+      "芯片、操作系统、互联网",
+      "算力、算法、数据",
+      "传感器、执行器、控制器",
+      "数学、物理、哲学"
+    ],
+    "answer": "B",
+    "explanation": "现代AI的突破依赖海量高质量数据（燃料）、先进模型与算法（引擎）以及以GPU为代表的强大算力（动力）三者的协同。",
+    "knowledgePoint": "人工智能三要素",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-007",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "在机器学习中，使用带有已知“输入-标签”配对的数据集来训练模型，使其学会预测新样本标签的学习方式是？",
+    "options": [
+      "无监督学习",
+      "有监督学习",
+      "强化学习",
+      "迁移学习"
+    ],
+    "answer": "B",
+    "explanation": "有监督学习利用人工标注或已知结果的数据集（特征+标签）进行训练，典型任务包括分类和回归。",
+    "knowledgePoint": "有监督学习",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-008",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "下列机器学习任务中，属于典型的“回归（Regression）”任务而非“分类（Classification）”任务的是？",
+    "options": [
+      "判断一封电子邮件是否为垃圾邮件",
+      "识别手写数字图片中的0到9",
+      "根据房屋面积和地段预测其具体成交价格",
+      "诊断肺部CT影像是否存在结节"
+    ],
+    "answer": "C",
+    "explanation": "回归任务输出连续数值（如房价），而分类任务输出离散类别标签（如垃圾邮件/正常邮件、数字0-9、有/无结节）。",
+    "knowledgePoint": "分类与回归",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-009",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "在没有人工标注标签的数据集上，自动发现数据内部结构（如用户分群、主成分降维）的机器学习范式是？",
+    "options": [
+      "有监督学习",
+      "无监督学习",
+      "集成学习",
+      "主动学习"
+    ],
+    "answer": "B",
+    "explanation": "无监督学习直接从无标签数据中挖掘内在规律，常见方法包括聚类（如K-Means）和降维（如PCA）。",
+    "knowledgePoint": "无监督学习",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-010",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "AlphaGo在自我对弈中不断优化落子策略以最大化最终胜率，其核心采用了哪种机器学习方法？",
+    "options": [
+      "线性回归",
+      "K近邻算法",
+      "强化学习",
+      "主成分分析"
+    ],
+    "answer": "C",
+    "explanation": "强化学习通过智能体（Agent）与环境交互，根据获得的奖励（Reward）或惩罚信号调整策略，以最大化长期累积收益。",
+    "knowledgePoint": "强化学习",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-011",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "当一个机器学习模型在训练集上准确率高达99%，但在未见过的测试集上准确率仅为55%时，这种现象最可能是？",
+    "options": [
+      "欠拟合（Underfitting）",
+      "过拟合（Overfitting）",
+      "梯度消失",
+      "数据泄露"
+    ],
+    "answer": "B",
+    "explanation": "过拟合是指模型过度记忆了训练数据中的噪声和局部细节，导致泛化能力下降，在测试集上表现显著变差。",
+    "knowledgePoint": "过拟合与欠拟合",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-012",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "在机器学习项目中，将数据集划分为训练集、验证集和测试集，其中“测试集”的唯一主要作用是？",
+    "options": [
+      "用于更新神经网络的权重参数",
+      "用于在训练过程中调整超参数",
+      "在模型最终确定后客观评估其泛化能力",
+      "用于扩充训练样本数量"
+    ],
+    "answer": "C",
+    "explanation": "训练集用于拟合参数，验证集用于调参和模型选择，测试集必须保持独立，仅在最终阶段评估模型对未知数据的泛化性能。",
+    "knowledgePoint": "数据集划分",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-013",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "在一个标准的前馈人工神经网络（MLP）中，处于输入层和输出层之间、负责逐层提取抽象特征的结构称为？",
+    "options": [
+      "池化层",
+      "隐藏层",
+      "嵌入层",
+      "归一化层"
+    ],
+    "answer": "B",
+    "explanation": "人工神经网络由输入层、一个或多个隐藏层以及输出层组成，隐藏层通过非线性变换提取输入数据的深层特征。",
+    "knowledgePoint": "神经网络结构",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-014",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "通过局部感受野和权值共享机制高效提取图像空间特征，在计算机视觉领域长期占据重要地位的神经网络架构是？",
+    "options": [
+      "卷积神经网络（CNN）",
+      "循环神经网络（RNN）",
+      "支持向量机（SVM）",
+      "朴素贝叶斯网络"
+    ],
+    "answer": "A",
+    "explanation": "CNN利用卷积核的局部连接与权值共享大幅减少参数量，能够有效捕捉图像的边缘、纹理及高层语义特征。",
+    "knowledgePoint": "卷积神经网络",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-015",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "传统循环神经网络（RNN）在处理长文本序列时，最容易遇到的典型训练难题是？",
+    "options": [
+      "无法处理英文字符",
+      "梯度消失或梯度爆炸导致长距离依赖难以捕捉",
+      "必须使用三维图像作为输入",
+      "完全无法进行反向传播"
+    ],
+    "answer": "B",
+    "explanation": "RNN按时间步顺序展开，反向传播时梯度连乘容易引发梯度消失或爆炸，使其难以记住距离较远的上下文信息。",
+    "knowledgePoint": "循环神经网络",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-016",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "2017年Google提出的Transformer架构彻底改变了自然语言处理格局，其最核心的创新机制是？",
+    "options": [
+      "深度卷积核",
+      "自注意力机制（Self-Attention）",
+      "随机森林集成",
+      "马尔可夫链"
+    ],
+    "answer": "B",
+    "explanation": "Transformer完全抛弃了循环结构，依靠自注意力机制并行计算序列中任意两个位置之间的关联，极大提升了训练效率与长程建模能力。",
+    "knowledgePoint": "Transformer与自注意力",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-017",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "深度神经网络训练中，用于激活神经元并引入非线性表达能力，从而使网络能拟合复杂函数的组件是？",
+    "options": [
+      "损失函数",
+      "激活函数（如ReLU）",
+      "学习率调度器",
+      "分词器"
+    ],
+    "answer": "B",
+    "explanation": "若没有非线性激活函数，多层线性网络等价于单层线性变换；ReLU、Sigmoid等激活函数赋予了神经网络拟合非线性函数的能力。",
+    "knowledgePoint": "激活函数",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-018",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "以下哪项最准确地描述了深度学习与传统机器学习的主要区别？",
+    "options": [
+      "深度学习不需要任何计算资源",
+      "深度学习通常能自动端到端学习特征表示，减少人工特征工程",
+      "传统机器学习只能处理图像，深度学习只能处理文本",
+      "深度学习一定在所有小数据集上表现更好"
+    ],
+    "answer": "B",
+    "explanation": "传统机器学习高度依赖专家手工设计特征，而深度学习通过多层神经网络自动从原始数据中逐层抽象并学习特征。",
+    "knowledgePoint": "深度学习特点",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-019",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "在大语言模型（LLM）中，文本在输入模型之前会被切分为最小的处理单元，这些单元被称为？",
+    "options": [
+      "像素（Pixel）",
+      "词元（Token）",
+      "节点（Node）",
+      "张量（Tensor）"
+    ],
+    "answer": "B",
+    "explanation": "大语言模型通过分词器（Tokenizer）将文本拆分为词元（Token，可能是词、子词或字符），再映射为数字ID进行处理和计费。",
+    "knowledgePoint": "Token概念",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-020",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "大语言模型的训练通常分为“预训练”和“微调”两个阶段，其中“预训练（Pre-training）”阶段的主要目标是？",
+    "options": [
+      "让模型记住用户的个人隐私密码",
+      "在海量无标注文本上学习通用语言规律与世界知识",
+      "专门针对某一个特定表格格式进行输出限制",
+      "删除模型中所有低频词汇"
+    ],
+    "answer": "B",
+    "explanation": "预训练通过自监督学习（如下一词预测）在万亿级词元语料上训练，使模型获得广泛的语言理解、生成和基础推理能力。",
+    "knowledgePoint": "预训练与微调",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-021",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "在提示工程（Prompt Engineering）中，在提示词里给出几个“输入-输出”示例以引导大模型按指定格式回答的技术称为？",
+    "options": [
+      "零样本提示（Zero-shot）",
+      "少样本提示（Few-shot）",
+      "全量微调（Full Fine-tuning）",
+      "模型量化（Quantization）"
+    ],
+    "answer": "B",
+    "explanation": "少样本提示（Few-shot Prompting）通过在上下文中提供少量示范样例，让模型在不更新参数的情况下快速理解任务意图和输出格式。",
+    "knowledgePoint": "提示工程",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-022",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "为了解决大模型知识更新滞后、容易产生“幻觉”的问题，将外部知识库检索与大模型生成相结合的技术是？",
+    "options": [
+      "检索增强生成（RAG）",
+      "生成对抗网络（GAN）",
+      "知识蒸馏（Knowledge Distillation）",
+      "梯度裁剪（Gradient Clipping）"
+    ],
+    "answer": "A",
+    "explanation": "RAG（Retrieval-Augmented Generation）先从外部权威知识库检索相关片段，再将其作为上下文提供给大模型生成回答，有效提升事实准确性。",
+    "knowledgePoint": "检索增强生成(RAG)",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-023",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "大语言模型在生成内容时，以流畅自信的语气编造出与事实不符或完全虚构的信息，这种现象被称为？",
+    "options": [
+      "模型过拟合",
+      "模型幻觉（Hallucination）",
+      "灾难性遗忘",
+      "模式坍塌"
+    ],
+    "answer": "B",
+    "explanation": "幻觉是指生成式AI基于概率预测词元时，输出了看似合理但缺乏事实依据或与真实世界相悖的内容。",
+    "knowledgePoint": "大模型幻觉",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-024",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "能够同时理解和生成文本、图像、音频、视频等多种信息形态的大模型通常被称为？",
+    "options": [
+      "单模态模型",
+      "多模态大模型（MLLM）",
+      "线性分类器",
+      "静态知识库"
+    ],
+    "answer": "B",
+    "explanation": "多模态大模型打破了单一文本的局限，通过跨模态对齐实现了图文理解、文生图、音视频交互等综合能力。",
+    "knowledgePoint": "多模态大模型",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-025",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "将纸质文档扫描图像或照片中的印刷体、手写体文字自动转换为可编辑计算机文本的技术是？",
+    "options": [
+      "自动语音识别（ASR）",
+      "光学字符识别（OCR）",
+      "语音合成（TTS）",
+      "机器翻译（MT）"
+    ],
+    "answer": "B",
+    "explanation": "OCR（Optical Character Recognition）属于计算机视觉与模式识别的重要应用，广泛用于票据识别、文档数字化和车牌识别。",
+    "knowledgePoint": "计算机视觉应用(OCR)",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-026",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "智能音箱将用户的口头语音指令转换为文字进行理解，再将系统回复的文字朗读出来，这两步依次对应什么技术？",
+    "options": [
+      "OCR 与 TTS",
+      "ASR 与 TTS",
+      "TTS 与 ASR",
+      "NLP 与 CNN"
+    ],
+    "answer": "B",
+    "explanation": "ASR（Automatic Speech Recognition，自动语音识别）负责语音转文字，TTS（Text-to-Speech，语音合成）负责文字转语音。",
+    "knowledgePoint": "语音识别与合成",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-027",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "以“实体-关系-实体”三元组形式组织和表达客观世界概念及关联的结构化语义网络是？",
+    "options": [
+      "关系型数据库索引",
+      "知识图谱（Knowledge Graph）",
+      "卷积特征图",
+      "词袋模型"
+    ],
+    "answer": "B",
+    "explanation": "知识图谱通过图结构表示实体及其语义关系，能够支持精准的语义检索、复杂逻辑推理和可解释问答。",
+    "knowledgePoint": "知识图谱",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-028",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "利用深度学习生成高度逼真的虚假人脸换脸视频或伪造名人语音，可能引发诈骗与舆论风险的技术被称为？",
+    "options": [
+      "深度伪造（Deepfake）",
+      "联邦学习（Federated Learning）",
+      "差分隐私（Differential Privacy）",
+      "知识蒸馏（Knowledge Distillation）"
+    ],
+    "answer": "A",
+    "explanation": "深度伪造（Deepfake）利用生成式AI合成逼真音视频，若被滥用会带来身份冒充、电信诈骗和虚假信息传播等严重安全伦理问题。",
+    "knowledgePoint": "深度伪造风险",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-029",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "某招聘AI系统由于历史训练数据中男性求职者比例远高于女性，导致对女性简历自动打出低分，这体现了AI伦理中的什么问题？",
+    "options": [
+      "算力瓶颈",
+      "算法偏见与歧视（Algorithmic Bias）",
+      "模型压缩失真",
+      "硬件兼容性故障"
+    ],
+    "answer": "B",
+    "explanation": "如果训练数据本身包含历史偏见或样本分布不均，AI模型会学习并放大这种不公平性，形成算法偏见。",
+    "knowledgePoint": "算法偏见",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-030",
+    "type": "single",
+    "category": "人工智能通识",
+    "question": "在高校科研与课程学习中使用生成式AI工具时，以下哪项做法符合学术诚信与数据安全规范？",
+    "options": [
+      "将未脱敏的涉密实验数据或他人隐私直接上传至公共AI平台",
+      "直接将AI生成的整篇论文作为个人原创成果提交且不做任何声明",
+      "核查AI生成内容的事实与引用来源，并按规定披露AI辅助使用情况",
+      "利用AI伪造实验数据以迎合预期结论"
+    ],
+    "answer": "C",
+    "explanation": "负责任地使用AI要求用户对最终成果的真实性负责，禁止上传敏感隐私数据、禁止伪造数据，并应遵守学术规范披露AI使用情况。",
+    "knowledgePoint": "学术诚信与数据隐私",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-031",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "1956年达特茅斯会议不仅确立了“人工智能”这一名称，也意味着人类在那时就已经实现了强人工智能。",
+    "answer": false,
+    "explanation": "达特茅斯会议标志着人工智能学科的诞生，但强人工智能（通用人工智能）至今仍未实现，目前绝大多数应用仍属于弱人工智能。",
+    "knowledgePoint": "AI发展史",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-032",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "行为主义学派认为智能体不必先构建完整的内部符号世界模型，而可以通过“感知-动作”与环境不断交互试错来演化智能。",
+    "answer": true,
+    "explanation": "行为主义（控制论学派）强调智能体在环境中的实时感知与行为反馈，这一思想在机器人控制和强化学习中得到了充分体现。",
+    "knowledgePoint": "行为主义学派",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-033",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "人工智能、机器学习与深度学习三者之间是包含关系：深度学习属于机器学习，机器学习属于人工智能。",
+    "answer": true,
+    "explanation": "人工智能涵盖范围最广，机器学习是实现AI的重要途径之一，而深度学习则是机器学习中基于深层神经网络的一个分支。",
+    "knowledgePoint": "AI、ML与DL关系",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-034",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "图灵测试主要考察机器在物理外观和机械运动能力上是否与人类完全一致。",
+    "answer": false,
+    "explanation": "图灵测试刻意排除了外貌和物理形态的影响，仅通过纯文本交互来评估机器在语言理解和智能行为上是否能达到人类水平。",
+    "knowledgePoint": "图灵测试",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-035",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "在无监督学习中，聚类算法（如K-Means）需要预先知道每个样本所属的真实类别标签才能运行。",
+    "answer": false,
+    "explanation": "聚类属于无监督学习，算法仅根据样本之间的特征相似度进行分组，不需要预先提供真实类别标签。",
+    "knowledgePoint": "无监督学习与聚类",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-036",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "强化学习与有监督学习的核心区别之一在于：强化学习没有每一步的“标准答案”标签，而是依靠环境返回的延迟奖励信号进行学习。",
+    "answer": true,
+    "explanation": "有监督学习依赖即时、明确的样本标签，而强化学习通过试错探索环境，依据累积奖励信号优化决策策略。",
+    "knowledgePoint": "强化学习特征",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-037",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "模型在训练集和测试集上的误差都很高，通常说明模型发生了过拟合，应当立即减少网络层数。",
+    "answer": false,
+    "explanation": "训练集和测试集误差都很高属于“欠拟合”，说明模型表达能力不足或训练不充分，应增加模型复杂度、特征或训练轮次。",
+    "knowledgePoint": "欠拟合判断",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-038",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "为了提高模型在期末评估中的分数，可以将测试集的数据混入训练集中一起参与参数更新。",
+    "answer": false,
+    "explanation": "将测试集混入训练集会导致严重的数据泄露，使评估结果虚高失真，无法反映模型在真实未知数据上的泛化能力。",
+    "knowledgePoint": "数据泄露与评估规范",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-039",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "卷积神经网络（CNN）中的卷积操作具有局部连接和权值共享的特点，这使其非常适合处理具有网格结构的图像数据。",
+    "answer": true,
+    "explanation": "局部连接捕捉像素邻域特征，权值共享使同一卷积核可在图像不同位置检测相同特征（如边缘），大幅降低参数量。",
+    "knowledgePoint": "CNN机制",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-040",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "Transformer架构因为引入了自注意力机制，在训练阶段可以像CNN一样对序列中的所有位置进行高度并行计算。",
+    "answer": true,
+    "explanation": "与RNN必须按时间步串行计算不同，Transformer的自注意力机制能够同时计算序列内所有词元之间的关联，利于GPU大规模并行训练。",
+    "knowledgePoint": "Transformer并行性",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-041",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "在深度学习中，只要不断无限制地增加神经网络的层数，模型的准确率就一定会持续单调上升。",
+    "answer": false,
+    "explanation": "盲目加深网络层数容易引发梯度消失/爆炸、网络退化以及过拟合等问题，需要残差连接、归一化及充足数据等技术配合。",
+    "knowledgePoint": "神经网络深度与退化",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-042",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "反向传播算法（Backpropagation）结合梯度下降，是现代神经网络根据损失函数更新连接权重的核心优化方法。",
+    "answer": true,
+    "explanation": "反向传播利用链式法则高效计算损失函数对各层权重的梯度，随后梯度下降算法沿负梯度方向迭代更新参数以降低误差。",
+    "knowledgePoint": "反向传播与梯度下降",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-043",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "大语言模型中的“Token”与英文单词或中文汉字总是一一对应的，1个汉字严格等于1个Token。",
+    "answer": false,
+    "explanation": "Token由具体的分词器（如BPE）决定，一个常见英文词可能对应1个Token，长词可能被拆分为多个子词Token，而中文汉字通常对应1到2个甚至更多Token。",
+    "knowledgePoint": "Token分词规律",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-044",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "检索增强生成（RAG）不需要重新训练大语言模型的底层参数，就能让模型结合最新的私有或专业文档来回答问题。",
+    "answer": true,
+    "explanation": "RAG通过实时检索外部知识库并将相关文本片段注入提示词上下文，实现了无需修改模型权重即可动态更新知识的效果。",
+    "knowledgePoint": "RAG优势",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-045",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "大语言模型出现“幻觉”是因为模型有意欺骗用户，只要在提示词中要求它“不要说谎”就能彻底消除幻觉。",
+    "answer": false,
+    "explanation": "幻觉源于自回归模型基于概率生成词元的本质以及训练数据的局限，并非主观欺骗；提示词只能部分缓解，无法彻底消除。",
+    "knowledgePoint": "大模型幻觉成因",
+    "difficulty": 2
+  },
+  {
+    "id": "ai-046",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "对预训练大模型进行微调（Fine-tuning），可以帮助模型更好地适配医疗、法律等特定垂直领域的任务与输出风格。",
+    "answer": true,
+    "explanation": "预训练模型具备通用能力，而利用特定领域高质量数据集进行微调，能显著提升模型在专业任务上的准确性和规范性。",
+    "knowledgePoint": "领域微调",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-047",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "自动驾驶汽车的环境感知系统通常融合了摄像头、激光雷达等多传感器数据，并大量依赖计算机视觉中的目标检测与语义分割技术。",
+    "answer": true,
+    "explanation": "自动驾驶需要实时识别车道线、行人、车辆和交通标志，计算机视觉的目标检测与分割算法是感知模块的核心。",
+    "knowledgePoint": "自动驾驶与CV",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-048",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "机器翻译、文本摘要和情感分析都属于自然语言处理（NLP）领域的典型应用。",
+    "answer": true,
+    "explanation": "自然语言处理研究计算机对人类语言的理解与生成，机器翻译、自动摘要、情感分析均是其核心应用场景。",
+    "knowledgePoint": "自然语言处理应用",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-049",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "因为人工智能算法是基于数学公式客观计算的，所以AI系统的决策结果天然绝对公正，不可能产生任何偏见。",
+    "answer": false,
+    "explanation": "算法本身虽是数学计算，但训练数据、特征选择和目标设定均来源于人类社会，若数据存在偏差，AI会忠实学习甚至放大偏见。",
+    "knowledgePoint": "算法公平性",
+    "difficulty": 1
+  },
+  {
+    "id": "ai-050",
+    "type": "boolean",
+    "category": "人工智能通识",
+    "question": "在向外部在线大语言模型工具输入信息时，应避免包含个人身份证号、企业商业机密或未公开的科研数据，以防数据隐私泄露。",
+    "answer": true,
+    "explanation": "公共在线AI服务可能记录用户输入的提示词用于日志审计或后续模型优化，因此切勿上传敏感个人隐私和机密数据。",
+    "knowledgePoint": "AI数据隐私保护",
+    "difficulty": 1
+  }
+]

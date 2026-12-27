@@ -19,6 +19,36 @@ export interface ComposeExamOptions {
   weakQuestionIds?: string[];
 }
 
+const QUESTION_DEPENDENCIES: Record<string, string[]> = {
+  'q-e2-vlookup': ['q-e2-tenure-base'],
+  'q-e2-tax': ['q-e2-tenure-base'],
+  'q-ec-sumif': ['q-ec-sales-share'],
+  'q-sch-countifs-sort': ['q-sch-weighted-if'],
+  'q-lib-sumifs-chart': ['q-lib-left-if'],
+};
+
+function expandQuestionDependencies(selected: ExcelQuestionSpec[]): ExcelQuestionSpec[] {
+  const qMap = new Map(EXCEL_QUESTIONS.map((q) => [q.id, q]));
+  const resultMap = new Map<string, ExcelQuestionSpec>(selected.map((q) => [q.id, q]));
+  const queue = [...selected];
+
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    const deps = QUESTION_DEPENDENCIES[cur.id] || [];
+    for (const depId of deps) {
+      if (!resultMap.has(depId)) {
+        const depQ = qMap.get(depId);
+        if (depQ) {
+          resultMap.set(depId, depQ);
+          queue.push(depQ);
+        }
+      }
+    }
+  }
+
+  return Array.from(resultMap.values());
+}
+
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -53,20 +83,64 @@ export function composeExamPaper(opts: ComposeExamOptions): GeneratedExamPaper {
 
   let selected: ExcelQuestionSpec[] = [];
 
-  if (opts.mode === 'weakness' && opts.weakQuestionIds && opts.weakQuestionIds.length > 0) {
+  if (opts.questionIds && opts.questionIds.length > 0) {
+    selected = pool;
+  } else if (opts.mode === 'weakness' && opts.weakQuestionIds && opts.weakQuestionIds.length > 0) {
     const weakSet = new Set(opts.weakQuestionIds);
     const weakPool = pool.filter((q) => weakSet.has(q.id));
     selected = weakPool.length > 0 ? shuffle(weakPool).slice(0, opts.maxQuestions ?? 6) : shuffle(pool).slice(0, 6);
   } else if (opts.mode === 'random') {
-    // 随机仿真整卷：优先挑选 2~3 个数据集的题目，保证工作簿干净不过载且覆盖全考点
-    const dsIds = shuffle(EXCEL_DATASETS.map((d) => d.id)).slice(0, 3);
-    const picked: ExcelQuestionSpec[] = [];
-    for (const dsId of dsIds) {
-      const dsQs = pool.filter((q) => q.datasetId === dsId);
-      picked.push(...dsQs);
-    }
+    // 随机仿真整卷：融合经典+原创数据集，均衡覆盖 格式排版 / 函数公式 / 数据处理 / 图表制作 四大考点
     const limit = opts.maxQuestions ?? 7;
-    selected = picked.slice(0, limit);
+    const dsMap = new Map(EXCEL_DATASETS.map((d) => [d.id, d]));
+    const candidateDsIds = Array.from(new Set(pool.map((q) => q.datasetId)));
+    const classicDsIds = shuffle(candidateDsIds.filter((id) => dsMap.get(id)?.source === 'classic'));
+    const origDsIds = shuffle(candidateDsIds.filter((id) => dsMap.get(id)?.source === 'original'));
+
+    const chosenDsIds: string[] = [];
+    if (classicDsIds.length > 0 && origDsIds.length > 0) {
+      chosenDsIds.push(classicDsIds[0], origDsIds[0]);
+      const remaining = shuffle([...classicDsIds.slice(1), ...origDsIds.slice(1)]);
+      if (remaining.length > 0) chosenDsIds.push(remaining[0]);
+    } else {
+      chosenDsIds.push(...shuffle(candidateDsIds).slice(0, 3));
+    }
+
+    const dsSet = new Set(chosenDsIds);
+    const localPool = pool.filter((q) => dsSet.has(q.datasetId));
+    const pickedMap = new Map<string, ExcelQuestionSpec>();
+
+    const takeFromCat = (cat: ExcelSkillCategory, count: number) => {
+      const fromLocal = shuffle(localPool.filter((q) => q.category === cat && !pickedMap.has(q.id)));
+      for (const q of fromLocal) {
+        if (pickedMap.size >= limit || count <= 0) break;
+        pickedMap.set(q.id, q);
+        count--;
+      }
+      if (count > 0) {
+        const fromGlobal = shuffle(pool.filter((q) => q.category === cat && !pickedMap.has(q.id)));
+        for (const q of fromGlobal) {
+          if (pickedMap.size >= limit || count <= 0) break;
+          pickedMap.set(q.id, q);
+          count--;
+        }
+      }
+    };
+
+    takeFromCat('format', 2);
+    takeFromCat('data', 1);
+    takeFromCat('chart', 1);
+    takeFromCat('formula', Math.max(1, limit - pickedMap.size));
+
+    if (pickedMap.size < limit) {
+      const rest = shuffle([...localPool, ...pool].filter((q) => !pickedMap.has(q.id)));
+      for (const q of rest) {
+        if (pickedMap.size >= limit) break;
+        pickedMap.set(q.id, q);
+      }
+    }
+
+    selected = Array.from(pickedMap.values());
   } else if (opts.mode === 'dataset') {
     selected = pool;
   } else {
@@ -78,9 +152,17 @@ export function composeExamPaper(opts: ComposeExamOptions): GeneratedExamPaper {
     selected = EXCEL_QUESTIONS.slice(0, 5);
   }
 
-  // 按数据集分组排序，方便考生按工作表顺序作答
+  // 自动补齐前置依赖题，避免下游题目因缺前置列而无法求解或判分
+  selected = expandQuestionDependencies(selected);
+
+  // 按数据集分组排序，同数据集内保持题库原始顺序，确保前置题在前
   const datasetOrder = new Map(EXCEL_DATASETS.map((d, i) => [d.id, i]));
-  selected.sort((a, b) => (datasetOrder.get(a.datasetId) ?? 0) - (datasetOrder.get(b.datasetId) ?? 0));
+  const questionOrder = new Map(EXCEL_QUESTIONS.map((q, i) => [q.id, i]));
+  selected.sort((a, b) => {
+    const dDiff = (datasetOrder.get(a.datasetId) ?? 0) - (datasetOrder.get(b.datasetId) ?? 0);
+    if (dDiff !== 0) return dDiff;
+    return (questionOrder.get(a.id) ?? 0) - (questionOrder.get(b.id) ?? 0);
+  });
 
   const usedDatasetIds = new Set(selected.map((q) => q.datasetId));
   const datasets = EXCEL_DATASETS.filter((d) => usedDatasetIds.has(d.id));
@@ -113,7 +195,6 @@ export function composeExamPaper(opts: ComposeExamOptions): GeneratedExamPaper {
  * 从持久化元数据完整水合出 GeneratedExamPaper，确保 solutionOps.formulaFn 等函数完整恢复
  */
 export function hydrateExamPaper(meta: PersistedActiveExam): GeneratedExamPaper | null {
-  const dsMap = new Map(EXCEL_DATASETS.map((d) => [d.id, d]));
   const qMap = new Map(EXCEL_QUESTIONS.map((q) => [q.id, q]));
 
   const questions = meta.questionIds
@@ -122,10 +203,9 @@ export function hydrateExamPaper(meta: PersistedActiveExam): GeneratedExamPaper 
 
   if (questions.length === 0) return null;
 
-  const usedDsIds = new Set(meta.datasetIds);
-  const datasets = Array.from(usedDsIds)
-    .map((id) => dsMap.get(id))
-    .filter((d): d is NonNullable<typeof d> => Boolean(d));
+  const usedDsIds = new Set(questions.map((q) => q.datasetId));
+  const datasets = EXCEL_DATASETS.filter((d) => usedDsIds.has(d.id));
+  const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
 
   return {
     id: meta.id,
@@ -133,7 +213,7 @@ export function hydrateExamPaper(meta: PersistedActiveExam): GeneratedExamPaper 
     mode: meta.mode,
     createdAt: meta.createdAt,
     durationMinutes: meta.durationMinutes,
-    totalPoints: meta.totalPoints,
+    totalPoints,
     datasets,
     questions,
   };

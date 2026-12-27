@@ -6,7 +6,8 @@ export type Category =
   | 'Word 文字处理'
   | 'Excel 电子表格'
   | 'PowerPoint 演示文稿'
-  | '计算机网络与 Internet';
+  | '计算机网络与 Internet'
+  | '人工智能通识';
 
 export interface Question {
   id: string;

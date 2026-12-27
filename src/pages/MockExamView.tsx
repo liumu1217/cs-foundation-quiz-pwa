@@ -10,7 +10,8 @@ import {
   History,
   RotateCcw,
 } from 'lucide-react';
-import { ALL_QUESTIONS, CATEGORIES } from '../data';
+import { ALL_QUESTIONS, CATEGORIES, EXAM_2026_CATEGORIES } from '../data';
+export { EXAM_2026_CATEGORIES };
 import type { Category, MockExamRecord, Question } from '../types/quiz';
 import type { QuizState } from '../store/useQuizStore';
 import { QuestionCard } from '../components/QuestionCard';
@@ -23,14 +24,6 @@ interface MockExamViewProps {
   onToggleFavorite: (qid: string) => void;
   onSaveNote: (qid: string, text: string) => void;
 }
-
-/** 2026级计算机与人工智能导论课程考试须知（1210版）：不含 Word 与 PPT */
-export const EXAM_2026_CATEGORIES: readonly Category[] = [
-  '计算机系统基础',
-  'Windows 操作系统',
-  'Excel 电子表格',
-  '计算机网络与 Internet',
-];
 
 function pickBalancedByType(
   pool: Question[],
@@ -254,7 +247,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                       : 'border-[var(--border-color)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  2026 级考纲（系统基础/Win/Excel/网络）
+                  2026 级考纲（第1/3.2/4章 + 5.4病毒 + AI通识）
                 </button>
                 <button
                   type="button"
@@ -265,7 +258,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                       : 'border-[var(--border-color)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  全六大模块（含 Word / PPT）
+                  全七大模块（含非考纲 Win / Word / PPT）
                 </button>
               </div>
             </div>

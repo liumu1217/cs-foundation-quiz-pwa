@@ -37,7 +37,9 @@ export const ExcelApp: React.FC<ExcelAppProps> = ({
   const [reportPaper, setReportPaper] = useState<GeneratedExamPaper | null>(null);
   const [activeReport, setActiveReport] = useState<GradingReport | null>(null);
   const [phase, setPhase] = useState<'browse' | 'exam' | 'report'>(() =>
-    state.activeExam && state.activeExam.endAt > Date.now() ? 'exam' : 'browse'
+    state.activeExam && state.activeExam.endAt > Date.now() && hydrateExamPaper(state.activeExam)
+      ? 'exam'
+      : 'browse'
   );
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -117,11 +119,16 @@ export const ExcelApp: React.FC<ExcelAppProps> = ({
     );
   }
 
-  if (phase === 'report' && activeReport) {
+  const displayedReport =
+    state.lastReport && activeReport && state.lastReport.id === activeReport.id
+      ? state.lastReport
+      : activeReport;
+
+  if (phase === 'report' && displayedReport) {
     return (
       <div className="pb-12">
         <GradingReportView
-          report={activeReport}
+          report={displayedReport}
           paper={reportPaper}
           aiConfig={state.aiConfig}
           onOpenAiConfig={() => setAiModalOpen(true)}

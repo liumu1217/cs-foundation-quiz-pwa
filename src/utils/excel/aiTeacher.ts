@@ -87,7 +87,7 @@ export async function requestAiTeacherFeedback(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
+        generationConfig: { temperature: 0.4, maxOutputTokens: 4096 },
       }),
     });
     if (!resp.ok) {
@@ -95,7 +95,12 @@ export async function requestAiTeacherFeedback(
       throw new Error(`Gemini 接口请求失败 (${resp.status})：${errText.slice(0, 180) || resp.statusText}`);
     }
     const data = await resp.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('').trim();
+    const parts = (data?.candidates?.[0]?.content?.parts || []) as { text?: string; thought?: boolean }[];
+    const text = parts
+      .filter((p) => !p.thought)
+      .map((p) => p.text ?? '')
+      .join('')
+      .trim();
     if (!text) throw new Error('Gemini 返回内容为空，请检查模型名称或配额');
     return text;
   }

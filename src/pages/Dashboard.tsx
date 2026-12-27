@@ -12,8 +12,8 @@ import {
   CheckCircle2,
   Library,
 } from 'lucide-react';
-import { ALL_QUESTIONS, BANK_STATS, CATEGORIES } from '../data';
-import type { Category } from '../types/quiz';
+import { ALL_QUESTIONS, BANK_STATS, EXAM_2026_CATEGORIES, NON_EXAM_CATEGORIES } from '../data';
+import type { Category, QuestionType } from '../types/quiz';
 import type { QuizState } from '../store/useQuizStore';
 import { calcStreak } from '../store/useQuizStore';
 
@@ -21,7 +21,8 @@ export type NavTarget =
   | { view: 'dashboard' }
   | {
       view: 'practice';
-      category?: Category | '全部';
+      category?: Category | '考纲范围' | '全部';
+      initialQType?: QuestionType | 'exam_types' | 'all';
       random?: boolean;
       startId?: string;
       onlyIds?: string[];
@@ -33,18 +34,31 @@ export type NavTarget =
   | { view: 'search' }
   | { view: 'handbook'; initialCategory?: Category };
 
+const CHAPTER_LABELS: Partial<Record<Category, string>> = {
+  '计算机系统基础': '第1章 + 5.4病毒',
+  'Excel 电子表格': '第3章 3.2节',
+  '计算机网络与 Internet': '第4章',
+  '人工智能通识': 'AI 通识',
+  'Windows 操作系统': '第2章（非考纲）',
+  'Word 文字处理': '3.1节（非考纲）',
+  'PowerPoint 演示文稿': '3.3节（非考纲）',
+};
+
 interface DashboardProps {
   state: QuizState;
   onNavigate: (target: NavTarget) => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
-  const totalCount = ALL_QUESTIONS.length;
-  const answeredList = Object.values(state.answers);
-  const answeredCount = answeredList.length;
-  const correctCount = answeredList.filter((a) => a.isCorrect).length;
-  const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
-  const progressPct = totalCount > 0 ? Math.round((answeredCount / totalCount) * 100) : 0;
+  const examCatSet = new Set<Category>(EXAM_2026_CATEGORIES);
+  const examScopeQs = ALL_QUESTIONS.filter(
+    (q) => examCatSet.has(q.category) && (q.type === 'single' || q.type === 'boolean')
+  );
+  const examTotalCount = examScopeQs.length;
+  const examDoneCount = examScopeQs.filter((q) => state.answers[q.id]).length;
+  const examCorrectCount = examScopeQs.filter((q) => state.answers[q.id]?.isCorrect).length;
+  const accuracy = examDoneCount > 0 ? Math.round((examCorrectCount / examDoneCount) * 100) : 0;
+  const progressPct = examTotalCount > 0 ? Math.round((examDoneCount / examTotalCount) * 100) : 0;
   const wrongCount = Object.keys(state.wrongBook).length;
   const favCount = state.favorites.length;
   const streak = calcStreak(state.studyDates);
@@ -56,12 +70,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider">
-              学习进度概览
+              2026 级考纲进度（单选 + 判断）
             </p>
             <h2 className="text-2xl font-bold text-[var(--text-primary)] mt-0.5">
-              {answeredCount}{' '}
-              <span className="text-sm font-normal text-[var(--text-muted)]">/ {totalCount} 题</span>
+              {examDoneCount}{' '}
+              <span className="text-sm font-normal text-[var(--text-muted)]">/ {examTotalCount} 题</span>
             </h2>
+            <p className="text-[11px] text-[var(--text-muted)] mt-1">
+              第1章·系统基础 / 3.2·WPS表格 / 第4章·网络 / 5.4·病毒防治 / AI通识
+            </p>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] text-xs font-semibold">
             <Flame className="w-4 h-4" />
@@ -100,7 +117,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
             onClick={() =>
               onNavigate({
                 view: 'practice',
-                category: (state.lastPractice?.category as Category | '全部') || '全部',
+                category: (state.lastPractice?.category as Category | '考纲范围' | '全部') || '考纲范围',
+                initialQType: 'all',
                 startId: state.lastPractice?.questionId,
               })
             }
@@ -123,26 +141,26 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
 
         <button
           type="button"
-          onClick={() => onNavigate({ view: 'practice', category: '全部' })}
+          onClick={() => onNavigate({ view: 'practice', category: '考纲范围', initialQType: 'exam_types' })}
           className="card-surface rounded-2xl p-4 text-left hover:border-[var(--accent)] transition-all active:scale-[0.98]"
         >
           <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center mb-2.5">
             <BookOpen className="w-5 h-5" />
           </div>
           <div className="font-semibold text-sm text-[var(--text-primary)]">顺序刷题</div>
-          <div className="text-xs text-[var(--text-muted)] mt-0.5">全库 {totalCount} 题精练</div>
+          <div className="text-xs text-[var(--text-muted)] mt-0.5">考纲 {examTotalCount} 题（单选+判断）</div>
         </button>
 
         <button
           type="button"
-          onClick={() => onNavigate({ view: 'practice', category: '全部', random: true })}
+          onClick={() => onNavigate({ view: 'practice', category: '考纲范围', initialQType: 'exam_types', random: true })}
           className="card-surface rounded-2xl p-4 text-left hover:border-[var(--accent)] transition-all active:scale-[0.98]"
         >
           <div className="w-9 h-9 rounded-xl bg-purple-500/12 text-purple-500 flex items-center justify-center mb-2.5">
             <Shuffle className="w-5 h-5" />
           </div>
           <div className="font-semibold text-sm text-[var(--text-primary)]">随机乱序</div>
-          <div className="text-xs text-[var(--text-muted)] mt-0.5">打破记忆惯性</div>
+          <div className="text-xs text-[var(--text-muted)] mt-0.5">考纲范围打乱抽刷</div>
         </button>
 
         <button
@@ -205,7 +223,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
             <div className="min-w-0">
               <div className="font-bold text-sm text-[var(--text-primary)]">计算机基础知识速记手册</div>
               <div className="text-xs text-[var(--text-secondary)] truncate">
-                六大模块思维脉络 · 易混对比表 · 速记口诀 · 背诵遮罩自测
+                考纲重点脉络 · 易混对比表 · 速记口诀 · 背诵遮罩自测
               </div>
             </div>
           </div>
@@ -213,16 +231,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
         </button>
       </div>
 
-      {/* Category Modules */}
+      {/* Exam Scope Modules */}
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
-          <h3 className="font-semibold text-base text-[var(--text-primary)]">六大知识模块专项</h3>
-          <span className="text-xs text-[var(--text-muted)]">点击进入模块刷题</span>
+          <h3 className="font-semibold text-base text-[var(--text-primary)]">2026 级考纲必考模块（4 大块）</h3>
+          <span className="text-xs text-[var(--text-muted)]">仅含单选与判断</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {CATEGORIES.map((cat) => {
-            const catQs = ALL_QUESTIONS.filter((q) => q.category === cat);
+          {EXAM_2026_CATEGORIES.map((cat) => {
+            const catQs = ALL_QUESTIONS.filter(
+              (q) => q.category === cat && (q.type === 'single' || q.type === 'boolean')
+            );
+            const singleCnt = catQs.filter((q) => q.type === 'single').length;
+            const boolCnt = catQs.filter((q) => q.type === 'boolean').length;
             const catDone = catQs.filter((q) => state.answers[q.id]).length;
             const catRight = catQs.filter((q) => state.answers[q.id]?.isCorrect).length;
             const pct = catQs.length > 0 ? Math.round((catDone / catQs.length) * 100) : 0;
@@ -232,13 +254,19 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
               <button
                 key={cat}
                 type="button"
-                onClick={() => onNavigate({ view: 'practice', category: cat })}
+                onClick={() => onNavigate({ view: 'practice', category: cat, initialQType: 'exam_types' })}
                 className="card-surface rounded-2xl p-4 text-left hover:border-[var(--accent)] transition-all active:scale-[0.99]"
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="font-semibold text-sm text-[var(--text-primary)]">{cat}</span>
                   <span className="text-xs font-mono text-[var(--text-muted)]">
                     {catDone}/{catQs.length}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 mb-2 text-[11px] text-[var(--accent-text)]">
+                  <span>{CHAPTER_LABELS[cat]}</span>
+                  <span className="text-[var(--text-muted)]">
+                    单选 {singleCnt} · 判断 {boolCnt}
                   </span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-[var(--bg-muted)] overflow-hidden mb-2">
@@ -251,6 +279,38 @@ export const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate }) => {
                   <span>进度 {pct}%</span>
                   <span>{catDone > 0 ? `正确率 ${acc}%` : '尚未开始'}</span>
                 </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Non-Exam Scope Modules */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <h3 className="font-semibold text-sm text-[var(--text-secondary)]">非本次考纲模块（拓展备查）</h3>
+          <span className="text-xs text-[var(--text-muted)]">第2章 Win / 3.1 Word / 3.3 PPT</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {NON_EXAM_CATEGORIES.map((cat) => {
+            const catQs = ALL_QUESTIONS.filter((q) => q.category === cat);
+            const catDone = catQs.filter((q) => state.answers[q.id]).length;
+
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => onNavigate({ view: 'practice', category: cat, initialQType: 'all' })}
+                className="card-surface rounded-xl p-3 text-left opacity-80 hover:opacity-100 hover:border-[var(--border-color)] transition-all"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-xs text-[var(--text-primary)] truncate">{cat}</span>
+                  <span className="text-[11px] font-mono text-[var(--text-muted)] shrink-0">
+                    {catDone}/{catQs.length}
+                  </span>
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)] mt-1">{CHAPTER_LABELS[cat]}</div>
               </button>
             );
           })}

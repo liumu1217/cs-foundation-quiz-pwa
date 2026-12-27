@@ -21,9 +21,14 @@ const INITIAL_STATE: ExcelStoreState = {
 };
 
 function loadInitialState(): { state: ExcelStoreState; available: boolean } {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { state: INITIAL_STATE, available: true };
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return { state: INITIAL_STATE, available: false };
+  }
+  if (!raw) return { state: INITIAL_STATE, available: true };
+  try {
     const parsed = JSON.parse(raw) as Partial<ExcelStoreState>;
     const rawAi = {
       ...DEFAULT_AI_CONFIG,
@@ -48,7 +53,7 @@ function loadInitialState(): { state: ExcelStoreState; available: boolean } {
       available: true,
     };
   } catch {
-    return { state: INITIAL_STATE, available: false };
+    return { state: INITIAL_STATE, available: true };
   }
 }
 

@@ -1,7 +1,7 @@
 {
-  "totalRaw": 1280,
+  "totalRaw": 1330,
   "dedupRemoved": 53,
-  "totalFinal": 1227,
+  "totalFinal": 1277,
   "correctedCount": 39,
   "filledAnswerCount": 316,
   "keyFocusCount": 130,
@@ -13,12 +13,13 @@
     "Windows 操作系统": 221,
     "计算机系统基础": 443,
     "PowerPoint 演示文稿": 14,
-    "Word 文字处理": 161
+    "Word 文字处理": 161,
+    "人工智能通识": 50
   },
   "byType": {
-    "single": 848,
+    "single": 878,
     "fill": 165,
-    "boolean": 211,
+    "boolean": 231,
     "essay": 3
   }
 }

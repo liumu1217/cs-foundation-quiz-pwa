@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Sparkles, Check } from 'lucide-react';
 import type { AiProviderId, AiTeacherConfig } from '../../types/excel';
 import { AI_PROVIDER_PRESETS } from '../../utils/excel/aiTeacher';
@@ -12,6 +12,12 @@ interface AiConfigModalProps {
 
 export const AiConfigModal: React.FC<AiConfigModalProps> = ({ open, onClose, config, onSave }) => {
   const [draft, setDraft] = useState<AiTeacherConfig>(config);
+
+  useEffect(() => {
+    if (open) {
+      setDraft(config);
+    }
+  }, [open, config]);
 
   if (!open) return null;
 
