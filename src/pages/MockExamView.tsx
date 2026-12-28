@@ -25,10 +25,38 @@ interface MockExamViewProps {
   onSaveNote: (qid: string, text: string) => void;
 }
 
+function shuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function prioritizeAndShuffle(
+  items: Question[],
+  seenCount: Map<string, number>,
+  lastSeenIndex: Map<string, number>
+): Question[] {
+  // Shuffle first so items within the same (seenCount, lastSeenIndex) tier are unbiased
+  return shuffle(items).sort((a, b) => {
+    const countA = seenCount.get(a.id) ?? 0;
+    const countB = seenCount.get(b.id) ?? 0;
+    if (countA !== countB) return countA - countB;
+
+    const lastA = lastSeenIndex.get(a.id) ?? Infinity;
+    const lastB = lastSeenIndex.get(b.id) ?? Infinity;
+    return lastB - lastA;
+  });
+}
+
 function pickBalancedByType(
   pool: Question[],
   targetCount: number,
-  cats: readonly Category[]
+  cats: readonly Category[],
+  seenCount: Map<string, number>,
+  lastSeenIndex: Map<string, number>
 ): Question[] {
   const total = pool.length;
   if (total === 0) return [];
@@ -39,8 +67,8 @@ function pickBalancedByType(
     const catPool = pool.filter((q) => q.category === cat);
     if (catPool.length === 0) continue;
     const quota = Math.max(1, Math.round((catPool.length / total) * targetCount));
-    const shuffled = [...catPool].sort(() => Math.random() - 0.5);
-    for (const q of shuffled.slice(0, quota)) {
+    const ordered = prioritizeAndShuffle(catPool, seenCount, lastSeenIndex);
+    for (const q of ordered.slice(0, quota)) {
       if (selected.length < targetCount && !used.has(q.id)) {
         selected.push(q);
         used.add(q.id);
@@ -49,7 +77,11 @@ function pickBalancedByType(
   }
 
   if (selected.length < targetCount) {
-    const rest = pool.filter((q) => !used.has(q.id)).sort(() => Math.random() - 0.5);
+    const rest = prioritizeAndShuffle(
+      pool.filter((q) => !used.has(q.id)),
+      seenCount,
+      lastSeenIndex
+    );
     for (const q of rest) {
       if (selected.length >= targetCount) break;
       selected.push(q);
@@ -59,17 +91,31 @@ function pickBalancedByType(
   return selected.slice(0, targetCount);
 }
 
-export function sampleQuestions(scopeMode: 'exam2026' | 'all'): Question[] {
+export function sampleQuestions(
+  scopeMode: 'exam2026' | 'all',
+  examHistory: MockExamRecord[] = []
+): Question[] {
   const cats = scopeMode === 'exam2026' ? EXAM_2026_CATEGORIES : CATEGORIES;
   const catSet = new Set<string>(cats);
   const scoped = ALL_QUESTIONS.filter((q) => catSet.has(q.category));
+
+  const seenCount = new Map<string, number>();
+  const lastSeenIndex = new Map<string, number>();
+  examHistory.forEach((record, idx) => {
+    for (const qid of record.questionIds ?? []) {
+      seenCount.set(qid, (seenCount.get(qid) ?? 0) + 1);
+      if (!lastSeenIndex.has(qid)) {
+        lastSeenIndex.set(qid, idx);
+      }
+    }
+  });
 
   const singlePool = scoped.filter((q) => q.type === 'single');
   const boolPool = scoped.filter((q) => q.type === 'boolean');
 
   // 严格按照 2026 级考试须知：单选 30 道 + 判断 20 道 = 50 道（每题 1 分，共 50 分）
-  const singles = pickBalancedByType(singlePool, 30, cats);
-  const booleans = pickBalancedByType(boolPool, 20, cats);
+  const singles = pickBalancedByType(singlePool, 30, cats, seenCount, lastSeenIndex);
+  const booleans = pickBalancedByType(boolPool, 20, cats, seenCount, lastSeenIndex);
   return [...singles, ...booleans];
 }
 
@@ -100,7 +146,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
   const [onlyWrongReview, setOnlyWrongReview] = useState(false);
 
   const startExam = () => {
-    const qs = sampleQuestions(scopeMode);
+    const qs = sampleQuestions(scopeMode, state.examHistory);
     setExamQuestions(qs);
     setUserAnswers({});
     setFlaggedIds(new Set());
@@ -184,6 +230,22 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
     [examQuestions, userAnswers]
   );
 
+  const unseenStats = useMemo(() => {
+    const cats = scopeMode === 'exam2026' ? EXAM_2026_CATEGORIES : CATEGORIES;
+    const catSet = new Set<string>(cats);
+    const scopedPool = ALL_QUESTIONS.filter(
+      (q) => catSet.has(q.category) && (q.type === 'single' || q.type === 'boolean')
+    );
+    const seenIds = new Set<string>();
+    for (const ex of state.examHistory) {
+      for (const qid of ex.questionIds ?? []) {
+        seenIds.add(qid);
+      }
+    }
+    const unseen = scopedPool.filter((q) => !seenIds.has(q.id)).length;
+    return { unseen, total: scopedPool.length };
+  }, [scopeMode, state.examHistory]);
+
   // Setup Phase
   if (phase === 'setup') {
     return (
@@ -262,6 +324,10 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                 </button>
               </div>
             </div>
+          </div>
+
+          <div className="text-xs text-[var(--text-muted)] bg-[var(--bg-muted)] rounded-xl px-3 py-2">
+            未抽考题数：{unseenStats.unseen} / {unseenStats.total} 题（优先抽取未考题，大幅降低重复率）
           </div>
 
           <button

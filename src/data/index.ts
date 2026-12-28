@@ -8,6 +8,7 @@ import pptData from './modules/ppt.json';
 import networkData from './modules/network.json';
 import keyFocus26 from './modules/key-focus-26.json';
 import aiGeneralData from './modules/ai-general.json';
+import extra26Data from './modules/extra-26.json';
 import statsData from './stats.json';
 
 const BASE_QUESTIONS: Question[] = [
@@ -19,6 +20,7 @@ const BASE_QUESTIONS: Question[] = [
   ...(pptData as Question[]),
   ...(networkData as Question[]),
   ...(aiGeneralData as Question[]),
+  ...(extra26Data as Question[]),
 ];
 
 export const ALL_QUESTIONS: Question[] = [
