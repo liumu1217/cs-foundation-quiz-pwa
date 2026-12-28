@@ -744,8 +744,8 @@
     "type": "single",
     "category": "计算机网络与 Internet",
     "question": "下列说法正确的是____。",
-    "answer": "C",
-    "explanation": "ISP = Internet Service Provider（因特网服务提供商）；（注：题库原题 A/B/C 中原卷标 C 为标准答案）。",
+    "answer": "D",
+    "explanation": "A、B、C 三项说法均正确：联网主机需唯一公网 IP；一台主机可绑定多个域名；ISP 即 Internet 服务提供商。",
     "knowledgePoint": "ISP 含义",
     "difficulty": 1,
     "options": [
