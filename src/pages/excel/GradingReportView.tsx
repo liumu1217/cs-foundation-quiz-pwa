@@ -18,9 +18,14 @@ import {
   ChevronUp,
   Lightbulb,
 } from 'lucide-react';
-import type { AiTeacherConfig, GeneratedExamPaper, GradingReport, ItemGradeResult } from '../../types/excel';
+import type { AiTeacherConfig, ExcelQuestionSpec, GeneratedExamPaper, GradingReport, ItemGradeResult } from '../../types/excel';
+import { EXCEL_QUESTIONS } from '../../data/excel/questions';
 import { generateSolutionWorkbook } from '../../utils/excel/workbookGenerator';
 import { buildAiTeacherPrompt, requestAiTeacherFeedback } from '../../utils/excel/aiTeacher';
+
+const QUESTION_MAP = new Map<string, ExcelQuestionSpec>(
+  EXCEL_QUESTIONS.map((q) => [q.id, q])
+);
 
 interface GradingReportViewProps {
   report: GradingReport;
@@ -42,7 +47,9 @@ const ItemSolutionSection: React.FC<ItemSolutionSectionProps> = ({ item }) => {
   const [expanded, setExpanded] = useState(!isFull);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
-  const steps = item.solutionSteps;
+  const latestQ = QUESTION_MAP.get(item.questionId);
+  const steps = latestQ?.solutionSteps ?? item.solutionSteps;
+  const fallbackSummary = latestQ?.solutionSummary ?? item.solutionSummary;
   const hasSteps = Boolean(steps && steps.length > 0);
 
   const handleCopyFormula = async (formula: string, idx: number) => {
@@ -132,7 +139,7 @@ const ItemSolutionSection: React.FC<ItemSolutionSectionProps> = ({ item }) => {
         ) : (
           <div className="p-3 rounded-xl bg-[var(--accent-soft)]/50 text-xs text-[var(--text-primary)]">
             <strong>标准操作/公式要点：</strong>
-            {item.solutionSummary}
+            {fallbackSummary}
           </div>
         ))}
     </div>

@@ -1,4 +1,9 @@
-import type { AiTeacherConfig, GradingReport } from '../../types/excel';
+import type { AiTeacherConfig, ExcelQuestionSpec, GradingReport } from '../../types/excel';
+import { EXCEL_QUESTIONS } from '../../data/excel/questions';
+
+const QUESTION_MAP = new Map<string, ExcelQuestionSpec>(
+  EXCEL_QUESTIONS.map((q) => [q.id, q])
+);
 
 export const DEFAULT_AI_CONFIG: AiTeacherConfig = {
   provider: 'gemini',
@@ -45,9 +50,12 @@ export function buildAiTeacherPrompt(report: GradingReport): string {
         .filter((d) => !d.passed)
         .map((d) => `  - 检测项：${d.ruleDesc}\n    期望：${d.expected}\n    实际：${d.actual}`)
         .join('\n');
+      const latestQ = QUESTION_MAP.get(item.questionId);
+      const steps = latestQ?.solutionSteps ?? item.solutionSteps;
+      const fallbackSummary = latestQ?.solutionSummary ?? item.solutionSummary;
       const standardRef =
-        item.solutionSteps && item.solutionSteps.length > 0
-          ? item.solutionSteps
+        steps && steps.length > 0
+          ? steps
               .map((s) => {
                 const parts = [`目标：${s.target}`];
                 if (s.formula) parts.push(`公式：${s.formula}`);
@@ -56,7 +64,7 @@ export function buildAiTeacherPrompt(report: GradingReport): string {
                 return `    * ${parts.join(' | ')}`;
               })
               .join('\n')
-          : `    ${item.solutionSummary}`;
+          : `    ${fallbackSummary}`;
       return `【${item.questionTitle}】（得分 ${item.earnedPoints}/${item.maxPoints}，工作表：${item.sheetName}）\n${fails}\n  标准写法参考：\n${standardRef}`;
     })
     .join('\n\n');
