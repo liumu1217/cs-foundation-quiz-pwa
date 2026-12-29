@@ -14,8 +14,11 @@ import {
   ArrowLeft,
   Copy,
   Check,
+  ChevronDown,
+  ChevronUp,
+  Lightbulb,
 } from 'lucide-react';
-import type { AiTeacherConfig, GeneratedExamPaper, GradingReport } from '../../types/excel';
+import type { AiTeacherConfig, GeneratedExamPaper, GradingReport, ItemGradeResult } from '../../types/excel';
 import { generateSolutionWorkbook } from '../../utils/excel/workbookGenerator';
 import { buildAiTeacherPrompt, requestAiTeacherFeedback } from '../../utils/excel/aiTeacher';
 
@@ -29,6 +32,112 @@ interface GradingReportViewProps {
   onRetakeWrong: (wrongIds: string[]) => void;
   onBackHome: () => void;
 }
+
+interface ItemSolutionSectionProps {
+  item: ItemGradeResult;
+}
+
+const ItemSolutionSection: React.FC<ItemSolutionSectionProps> = ({ item }) => {
+  const isFull = item.status === 'full';
+  const [expanded, setExpanded] = useState(!isFull);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  const steps = item.solutionSteps;
+  const hasSteps = Boolean(steps && steps.length > 0);
+
+  const handleCopyFormula = async (formula: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(formula);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = formula;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopiedIdx(idx);
+    window.setTimeout(() => setCopiedIdx((prev) => (prev === idx ? null : prev)), 2000);
+  };
+
+  if (!hasSteps && isFull) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-2 pt-1">
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--accent-soft)]/70 text-[var(--accent-text)] text-xs font-bold hover:opacity-90 cursor-pointer"
+        >
+          {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          <span>{expanded ? '收起标准写法' : '查看标准写法'}</span>
+        </button>
+      </div>
+
+      {expanded &&
+        (hasSteps && steps ? (
+          <div className="space-y-2">
+            {steps.map((step, si) => (
+              <div
+                key={si}
+                className="p-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] space-y-2 text-xs"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-text)] font-mono font-bold text-[11px]">
+                    {step.target}
+                  </span>
+                  {step.menuPath && (
+                    <span className="px-2 py-0.5 rounded-md bg-[var(--bg-muted)] text-[var(--text-secondary)] text-[11px]">
+                      {step.menuPath}
+                    </span>
+                  )}
+                </div>
+
+                {step.formula && (
+                  <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)]">
+                    <code className="font-mono text-[11px] text-[var(--text-primary)] break-all select-all">
+                      {step.formula}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyFormula(step.formula!, si)}
+                      className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+                        copiedIdx === si
+                          ? 'bg-[var(--success)] text-white'
+                          : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {copiedIdx === si ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedIdx === si ? '已复制' : '复制'}</span>
+                    </button>
+                  </div>
+                )}
+
+                <div className="text-[var(--text-secondary)] leading-relaxed">{step.explain}</div>
+
+                {step.tip && (
+                  <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[var(--warning-soft)]/70 text-[var(--warning)] text-[11px] leading-relaxed">
+                    <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{step.tip}</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="p-3 rounded-xl bg-[var(--accent-soft)]/50 text-xs text-[var(--text-primary)]">
+            <strong>标准操作/公式要点：</strong>
+            {item.solutionSummary}
+          </div>
+        ))}
+    </div>
+  );
+};
 
 export const GradingReportView: React.FC<GradingReportViewProps> = ({
   report,
@@ -340,13 +449,8 @@ export const GradingReportView: React.FC<GradingReportViewProps> = ({
               ))}
             </div>
 
-            {/* 考后标准写法摘要 */}
-            {item.status !== 'full' && (
-              <div className="p-3 rounded-xl bg-[var(--accent-soft)]/50 text-xs text-[var(--text-primary)]">
-                <strong>标准操作/公式要点：</strong>
-                {item.solutionSummary}
-              </div>
-            )}
+            {/* 考后标准写法卡片 / 兜底摘要 */}
+            <ItemSolutionSection item={item} />
           </div>
         ))}
       </div>

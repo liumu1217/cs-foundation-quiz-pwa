@@ -26,9 +26,6 @@ function populateSheet(wb: ExcelJS.Workbook, spec: SheetSpec): ExcelJS.Worksheet
   if (spec.titleRow) {
     const row = ws.getRow(currentRow);
     row.getCell(1).value = spec.titleRow;
-    row.getCell(1).font = { bold: true, size: 13 };
-    row.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
-    row.height = 24;
     currentRow++;
   }
 
@@ -37,10 +34,7 @@ function populateSheet(wb: ExcelJS.Workbook, spec: SheetSpec): ExcelJS.Worksheet
   spec.headers.forEach((h, idx) => {
     const cell = headerRow.getCell(idx + 1);
     cell.value = h;
-    cell.font = { bold: true, size: 11 };
-    cell.alignment = { horizontal: 'center', vertical: 'middle' };
   });
-  headerRow.height = 20;
   currentRow++;
 
   // Data rows

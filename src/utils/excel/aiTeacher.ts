@@ -45,7 +45,19 @@ export function buildAiTeacherPrompt(report: GradingReport): string {
         .filter((d) => !d.passed)
         .map((d) => `  - 检测项：${d.ruleDesc}\n    期望：${d.expected}\n    实际：${d.actual}`)
         .join('\n');
-      return `【${item.questionTitle}】（得分 ${item.earnedPoints}/${item.maxPoints}，工作表：${item.sheetName}）\n${fails}\n  标准写法参考：${item.solutionSummary}`;
+      const standardRef =
+        item.solutionSteps && item.solutionSteps.length > 0
+          ? item.solutionSteps
+              .map((s) => {
+                const parts = [`目标：${s.target}`];
+                if (s.formula) parts.push(`公式：${s.formula}`);
+                if (s.menuPath) parts.push(`菜单：${s.menuPath}`);
+                parts.push(`说明：${s.explain}`);
+                return `    * ${parts.join(' | ')}`;
+              })
+              .join('\n')
+          : `    ${item.solutionSummary}`;
+      return `【${item.questionTitle}】（得分 ${item.earnedPoints}/${item.maxPoints}，工作表：${item.sheetName}）\n${fails}\n  标准写法参考：\n${standardRef}`;
     })
     .join('\n\n');
 

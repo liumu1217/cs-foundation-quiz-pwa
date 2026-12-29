@@ -42,7 +42,6 @@ export const EXCEL_DATASETS: ExcelDatasetSpec[] = [
           ['平均工资', null, null, null, null, null],
         ],
         colWidths: [14, 14, 14, 12, 14, 18],
-        initialMerges: ['A1:F1'],
       },
     ],
   },
@@ -85,7 +84,6 @@ export const EXCEL_DATASETS: ExcelDatasetSpec[] = [
         ],
         colWidths: [8, 22, 12, 12, 10, 10, 12, 12, 12, 14, 16, 12],
         colNumFmts: { 2: '@' },
-        initialMerges: ['A1:L1'],
       },
       {
         name: '基础数据表',
@@ -188,7 +186,6 @@ export const EXCEL_DATASETS: ExcelDatasetSpec[] = [
           ['合计', null, null, null, null, null, null],
         ],
         colWidths: [12, 14, 18, 10, 10, 14, 16],
-        initialMerges: ['A1:G1'],
       },
       {
         name: '品类统计',
@@ -230,7 +227,6 @@ export const EXCEL_DATASETS: ExcelDatasetSpec[] = [
           ['HR08', '冯丽', '市场部', 'P7', 96, 95, null, null, null],
         ],
         colWidths: [10, 12, 12, 10, 12, 10, 12, 12, 12],
-        initialMerges: ['A1:I1'],
       },
       {
         name: '职级标准',
@@ -271,7 +267,6 @@ export const EXCEL_DATASETS: ExcelDatasetSpec[] = [
         ],
         colWidths: [12, 12, 12, 12, 12, 12, 14, 11, 11],
         colNumFmts: { 1: '@' },
-        initialMerges: ['A1:I1'],
       },
     ],
   },
@@ -301,7 +296,6 @@ export const EXCEL_DATASETS: ExcelDatasetSpec[] = [
           ['L008', '计算机学院', 'O172/019', null, 15, null, null],
         ],
         colWidths: [10, 14, 14, 10, 12, 12, 12],
-        initialMerges: ['A1:G1'],
       },
       {
         name: '学院统计',

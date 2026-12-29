@@ -304,6 +304,7 @@ export async function gradeSubmittedWorkbook(
       status,
       details,
       solutionSummary: q.solutionSummary,
+      solutionSteps: q.solutionSteps,
       relatedGuideIds: q.relatedGuideIds,
       relatedFormulaIds: q.relatedFormulaIds,
     });
@@ -640,11 +641,18 @@ function evaluateRule(
         if (matched) ok++;
       }
     }
+    const fmtLabels: Record<'percent' | 'currency' | 'decimal2' | 'decimal1' | 'date', string> = {
+      currency: '货币千分符格式',
+      decimal2: '保留 2 位小数',
+      decimal1: '保留 1 位小数',
+      percent: '百分比格式',
+      date: '日期格式',
+    };
     const passed = ok === total;
     return {
       ruleDesc: rule.desc,
       passed,
-      expected: `区域 ${rule.range} 设置 ${rule.fmtKind} 数字格式`,
+      expected: `区域 ${rule.range} 设置${fmtLabels[rule.fmtKind] || rule.fmtKind}`,
       actual: passed ? `数字格式正确（${sampleFmt}）` : `仅 ${ok}/${total} 格符合格式要求（检测到格式：${sampleFmt || '常规'}）`,
     };
   }

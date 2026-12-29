@@ -259,6 +259,14 @@ export type SolutionOp =
       note?: string;
     };
 
+export interface SolutionStepItem {
+  target: string;
+  formula?: string;
+  menuPath?: string;
+  explain: string;
+  tip?: string;
+}
+
 export interface ExcelQuestionSpec {
   id: string;
   datasetId: string;
@@ -276,6 +284,8 @@ export interface ExcelQuestionSpec {
   solutionOps: SolutionOp[];
   /** 考后展示的标准做法摘要（公式写法/要点） */
   solutionSummary: string;
+  /** 结构化分步操作与公式卡片 */
+  solutionSteps?: SolutionStepItem[];
   /** 关联的操作说明卡片 ID */
   relatedGuideIds: string[];
   /** 关联的公式卡片 ID */
@@ -320,6 +330,7 @@ export interface ItemGradeResult {
   status: 'full' | 'partial' | 'zero';
   details: RuleCheckDetail[];
   solutionSummary: string;
+  solutionSteps?: SolutionStepItem[];
   relatedGuideIds: string[];
   relatedFormulaIds: string[];
 }
