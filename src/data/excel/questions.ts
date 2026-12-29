@@ -164,7 +164,7 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
     id: 'q-e1-salary-formula',
     datasetId: 'classic-exp1',
     sheetName: '员工工资表',
-    title: '总工资、占比（绝对引用）与平均工资',
+    title: '总工资、基本工资占比与平均工资',
     category: 'formula',
     source: 'classic',
     difficulty: '基础',
@@ -1045,7 +1045,7 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
           return { formula: `F${r}/$F$11`, result: Number((vals[r - 3] / 78105).toFixed(6)) };
         },
       },
-      { op: 'style_range', sheet: '销售明细', range: 'G3:G10', numFmt: '0.00%' },
+      { op: 'style_range', sheet: '销售明细', range: 'G3:G10', numFmt: '0.0%' },
     ],
     solutionSummary: 'F3 为 =D3*E3；F11 为 =SUM(F3:F10)；G3 为 =F3/$F$11 下拉并设为百分比格式。',
     solutionSteps: [
@@ -1062,7 +1062,7 @@ export const EXCEL_QUESTIONS: ExcelQuestionSpec[] = [
       {
         target: 'G3:G10',
         formula: '=F3/$F$11',
-        menuPath: '开始 → 数字（Ctrl+1）→ 百分比（2 位小数）',
+        menuPath: '开始 → 数字（Ctrl+1）→ 百分比（1 位小数）',
         explain: '用每件商品销售额除以总销售额 $F$11 计算占比，向下填充至 G10 并设为百分比格式。',
         tip: '分母 $F$11 必须加绝对引用 $，否则下拉后会变成除以空单元格报错 #DIV/0!。',
       },

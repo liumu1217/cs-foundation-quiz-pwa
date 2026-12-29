@@ -21,8 +21,9 @@ export interface ComposeExamOptions {
 
 const QUESTION_DEPENDENCIES: Record<string, string[]> = {
   'q-e2-vlookup': ['q-e2-tenure-base'],
-  'q-e2-tax': ['q-e2-tenure-base'],
+  'q-e2-tax': ['q-e2-tenure-base', 'q-e2-vlookup'],
   'q-ec-sumif': ['q-ec-sales-share'],
+  'q-ec-cond-chart': ['q-ec-sumif'],
   'q-sch-countifs-sort': ['q-sch-weighted-if'],
   'q-lib-sumifs-chart': ['q-lib-left-if'],
 };
@@ -197,11 +198,21 @@ export function composeExamPaper(opts: ComposeExamOptions): GeneratedExamPaper {
 export function hydrateExamPaper(meta: PersistedActiveExam): GeneratedExamPaper | null {
   const qMap = new Map(EXCEL_QUESTIONS.map((q) => [q.id, q]));
 
-  const questions = meta.questionIds
+  let questions = meta.questionIds
     .map((id) => qMap.get(id))
     .filter((q): q is ExcelQuestionSpec => Boolean(q));
 
   if (questions.length === 0) return null;
+
+  questions = expandQuestionDependencies(questions);
+
+  const datasetOrder = new Map(EXCEL_DATASETS.map((d, i) => [d.id, i]));
+  const questionOrder = new Map(EXCEL_QUESTIONS.map((q, i) => [q.id, i]));
+  questions.sort((a, b) => {
+    const dDiff = (datasetOrder.get(a.datasetId) ?? 0) - (datasetOrder.get(b.datasetId) ?? 0);
+    if (dDiff !== 0) return dDiff;
+    return (questionOrder.get(a.id) ?? 0) - (questionOrder.get(b.id) ?? 0);
+  });
 
   const usedDsIds = new Set(questions.map((q) => q.datasetId));
   const datasets = EXCEL_DATASETS.filter((d) => usedDsIds.has(d.id));
